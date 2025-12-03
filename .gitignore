@@ -1,0 +1,23 @@
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Editor directories and files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Node modules (if you add any build tools later)
+node_modules/
+
+# ZIP files for Chrome Web Store submission
+*.zip
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+.cache/

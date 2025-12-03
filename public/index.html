@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bookie v2</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div id="breadcrumb"></div>
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search bookmarks...">
+        </div>
+        <div class="theme-switcher">
+            <select id="theme-selector">
+                <option value="tokyo-night">Tokyo Night</option>
+                <option value="rose-pine">Rose Pine</option>
+                <option value="catppuccin-mocha">Catppuccin Mocha</option>
+                <option value="nord">Nord</option>
+                <option value="gruvbox">Gruvbox Dark</option>
+                <option value="dracula">Dracula</option>
+                <option value="everforest">Everforest</option>
+                <option value="kanagawa">Kanagawa</option>
+                <option value="pulsar">Pulsar</option>
+                <option value="solarized-dark">Solarized Dark</option>
+                <option value="matte-black">Matte Black</option>
+                <option value="synthwave">Synthwave '84</option>
+            </select>
+        </div>
+        <div id="sort-controls">
+            <select id="sort-dropdown">
+                <option value="most-recent" selected>Recent</option>
+                <option value="a-z">A-Z</option>
+                <option value="z-a">Z-A</option>
+            </select>
+        </div>
+    </header>
+    <main id="bookmarks-grid" class="grid">
+        <div class="virtual-list"></div>
+    </main>
+    <div id="loading-indicator">
+        <p>Loading bookmarks...</p>
+    </div>
+    <div id="error-message" style="display: none;">
+        <p>Failed to load bookmarks.</p>
+    </div>
+    <script src="tanstack-virtual.js"></script>
+    <script src="themes.js"></script>
+    <script src="app.js"></script>
+    <div id="command-palette" style="display: none;">
+        <input type="text" id="command-input" placeholder="Type a command or search...">
+        <ul id="command-results"></ul>
+    </div>
+    <div id="command-palette-backdrop" style="display: none;"></div>
+</body>
+</html>

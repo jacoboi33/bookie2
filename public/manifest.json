@@ -1,0 +1,24 @@
+{
+  "name": "Bookie v2",
+  "version": "2.0.0",
+  "description": "A beautiful, modern bookmark manager with Omarchy-inspired themes. Replace your new tab with an elegant, customizable bookmark grid featuring live previews, search, and 12 stunning color schemes.",
+  "manifest_version": 3,
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  },
+  "permissions": [
+    "bookmarks",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "index.html"
+  },
+  "icons": {
+    "16": "logo-16.png",
+    "48": "logo-48.png",
+    "128": "logo-128.png"
+  }
+}
