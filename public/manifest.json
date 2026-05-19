@@ -1,6 +1,6 @@
 {
   "name": "Bookie v2",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Beautiful bookmark manager with Omarchy themes, live previews, search, and customizable grid. Replace your new tab page.",
   "manifest_version": 3,
   "chrome_url_overrides": {

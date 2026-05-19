@@ -7,11 +7,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchInput = document.getElementById('search-input');
     const breadcrumb = document.getElementById('breadcrumb');
     const sortDropdown = document.getElementById('sort-dropdown');
+    const viewChips = document.querySelectorAll('.view-chip');
 
-    let currentFolderId = '0'; // Start at the root
     let currentBookmarks = [];
     let bookmarkCache = [];
     let currentSort = 'most-recent'; // Default to most recent
+    let currentView = 'bookmarks';
+    let selectedFolder = null;
     let virtualizer;
 
     const cardWidth = 200;
@@ -49,25 +51,17 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Bookmark loading from cache
-    const loadBookmarks = (folderId) => {
-        currentFolderId = folderId;
+    const loadBookmarks = () => {
         loadingIndicator.style.display = 'block';
         errorMessage.style.display = 'none';
 
         chrome.storage.local.get('bookmarkCache', ({ bookmarkCache: cache }) => {
             if (cache) {
                 bookmarkCache = cache;
-                const folder = findFolder(bookmarkCache, folderId);
-                if (folder && folder.children) {
-                    loadingIndicator.style.display = 'none';
-                    currentBookmarks = folder.children;
-                    sortBookmarks(currentSort);
-                    renderBreadcrumb(folderId);
-                } else {
-                    loadingIndicator.style.display = 'none';
-                    errorMessage.style.display = 'block';
-                    errorMessage.textContent = 'Folder not found.';
-                }
+                loadingIndicator.style.display = 'none';
+                currentBookmarks = getCurrentItems();
+                sortBookmarks(currentSort);
+                renderStatus();
             } else {
                 loadingIndicator.style.display = 'none';
                 errorMessage.style.display = 'block';
@@ -76,24 +70,68 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    const findFolder = (nodes, folderId) => {
-        // Handle root case - Chrome's bookmark tree root
-        if (folderId === '0') {
-            // bookmarkCache is an array, return the first (root) element
-            return Array.isArray(nodes) && nodes.length > 0 ? nodes[0] : null;
+    const getCurrentItems = () => {
+        if (currentView === 'folders') {
+            return getFolders(bookmarkCache);
         }
 
-        // If nodes is an array, search through it
+        if (selectedFolder) {
+            return getBookmarkLinks(selectedFolder.children || []);
+        }
+
+        return getBookmarkLinks(bookmarkCache);
+    };
+
+    const getBookmarkLinks = (nodes) => {
+        let bookmarks = [];
         const searchNodes = Array.isArray(nodes) ? nodes : [nodes];
 
         for (const node of searchNodes) {
-            if (node.id === folderId) return node;
+            if (node.url) {
+                bookmarks.push(node);
+            }
             if (node.children) {
-                const found = findFolder(node.children, folderId);
-                if (found) return found;
+                bookmarks = bookmarks.concat(getBookmarkLinks(node.children));
             }
         }
-        return null;
+
+        return bookmarks;
+    };
+
+    const getFolders = (nodes) => {
+        let folders = [];
+        const searchNodes = Array.isArray(nodes) ? nodes : [nodes];
+
+        for (const node of searchNodes) {
+            if (!node.url && node.children && node.id !== '0') {
+                folders.push(node);
+            }
+            if (node.children) {
+                folders = folders.concat(getFolders(node.children));
+            }
+        }
+
+        return folders;
+    };
+
+    const renderStatus = () => {
+        if (currentView === 'folders') {
+            breadcrumb.textContent = currentBookmarks.length
+                ? `${currentBookmarks.length} folders`
+                : 'No folders found';
+            return;
+        }
+
+        const scope = selectedFolder ? ` in ${selectedFolder.title}` : '';
+        breadcrumb.textContent = currentBookmarks.length
+            ? `${currentBookmarks.length} bookmarks${scope} sorted by ${sortLabel(currentSort)}`
+            : `No bookmarks${scope} found`;
+    };
+
+    const sortLabel = (sortType) => {
+        if (sortType === 'a-z') return 'A-Z';
+        if (sortType === 'z-a') return 'Z-A';
+        return 'recent';
     };
 
     const sortBookmarks = (sortType) => {
@@ -268,7 +306,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         } else {
             card.classList.add('folder-card');
-            card.addEventListener('click', () => loadBookmarks(bookmark.id));
+            card.addEventListener('click', () => {
+                selectedFolder = bookmark;
+                currentView = 'bookmarks';
+                searchInput.value = '';
+                updateViewChips();
+                currentBookmarks = getBookmarkLinks(bookmark.children || []);
+                sortBookmarks(currentSort);
+                renderStatus();
+            });
 
             const folderIcon = document.createElement('div');
             folderIcon.className = 'folder-icon';
@@ -279,90 +325,50 @@ document.addEventListener('DOMContentLoaded', () => {
         return card;
     };
 
-    const renderBreadcrumb = (folderId) => {
-        breadcrumb.innerHTML = '';
-        if (folderId === '0') {
-            const root = document.createElement('span');
-            root.textContent = 'Bookmarks';
-            breadcrumb.appendChild(root);
-            return;
-        }
-
-        const ancestors = getAncestors(bookmarkCache, folderId);
-        if (ancestors) {
-            ancestors.forEach(ancestor => {
-                const link = document.createElement('a');
-                if (ancestor.id === '0') {
-                    ancestor.title = 'Bookmarks';
-                }
-                link.textContent = ancestor.title;
-                link.href = '#';
-                link.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    loadBookmarks(ancestor.id);
-                });
-                breadcrumb.appendChild(link);
-                breadcrumb.append(' / ');
-            });
-        }
-
-        const current = findFolder(bookmarkCache, folderId);
-        if(current){
-            const currentFolderText = document.createElement('span');
-            currentFolderText.textContent = current.title;
-            breadcrumb.appendChild(currentFolderText);
-        }
-    };
-
-    const getAncestors = (nodes, folderId, parents = []) => {
-        // Handle array case
-        const searchNodes = Array.isArray(nodes) ? nodes : [nodes];
-
-        for (const node of searchNodes) {
-            if (node.id === folderId) {
-                return parents;
-            }
-            if (node.children) {
-                const newParents = [...parents, node]
-                const found = getAncestors(node.children, folderId, newParents);
-                if (found) {
-                    return found;
-                }
-            }
-        }
-        return null;
-    };
-
     const searchBookmarks = (query) => {
-        if (query.trim() === '') {
-            loadBookmarks(currentFolderId);
+        const cleanQuery = query.trim();
+
+        if (cleanQuery === '') {
+            loadBookmarks();
             return;
         }
 
         breadcrumb.innerHTML = '';
         
-        const results = searchTree(bookmarkCache, query.toLowerCase());
+        const searchRoot = selectedFolder && currentView === 'bookmarks'
+            ? selectedFolder.children || []
+            : bookmarkCache;
+        const results = currentView === 'folders'
+            ? searchFolders(bookmarkCache, cleanQuery.toLowerCase())
+            : searchBookmarkLinks(searchRoot, cleanQuery.toLowerCase());
         currentBookmarks = results;
+        breadcrumb.textContent = results.length
+            ? `${results.length} result${results.length === 1 ? '' : 's'} for "${cleanQuery}"`
+            : `No results for "${cleanQuery}"`;
         sortBookmarks(currentSort);
     };
 
-    const searchTree = (nodes, query) => {
+    const searchBookmarkLinks = (nodes, query) => {
         let results = [];
-        // Handle array case
         const searchNodes = Array.isArray(nodes) ? nodes : [nodes];
 
         for (const node of searchNodes) {
-            if (node.title.toLowerCase().includes(query) || (node.url && node.url.toLowerCase().includes(query))) {
+            if (node.url && (node.title.toLowerCase().includes(query) || node.url.toLowerCase().includes(query))) {
                 results.push(node);
             }
             if (node.children) {
-                results = results.concat(searchTree(node.children, query));
+                results = results.concat(searchBookmarkLinks(node.children, query));
             }
         }
+
         return results;
     };
 
-    searchInput.addEventListener('keyup', (e) => {
+    const searchFolders = (nodes, query) => {
+        return getFolders(nodes).filter(folder => folder.title.toLowerCase().includes(query));
+    };
+
+    searchInput.addEventListener('input', (e) => {
         searchBookmarks(e.target.value);
     });
 
@@ -370,12 +376,33 @@ document.addEventListener('DOMContentLoaded', () => {
         const sortType = e.target.value;
         if (sortType) {
             sortBookmarks(sortType);
+            if (searchInput.value.trim() === '') {
+                renderStatus();
+            }
         }
+    });
+
+    const updateViewChips = () => {
+        viewChips.forEach(chip => {
+            const isActive = chip.dataset.view === currentView;
+            chip.classList.toggle('active', isActive);
+            chip.setAttribute('aria-selected', String(isActive));
+        });
+    };
+
+    viewChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+            currentView = chip.dataset.view;
+            selectedFolder = null;
+            searchInput.value = '';
+            updateViewChips();
+            loadBookmarks();
+        });
     });
 
     chrome.storage.onChanged.addListener((changes, namespace) => {
         if (namespace === 'local' && changes.bookmarkCache) {
-            loadBookmarks(currentFolderId);
+            loadBookmarks();
         }
     });
 
@@ -417,28 +444,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const generateCommands = () => {
         commands = [];
-        // Add bookmarks and folders
-        const allBookmarks = searchTree(bookmarkCache, '');
+        const allBookmarks = getBookmarkLinks(bookmarkCache);
         allBookmarks.forEach(item => {
-            if(item.url) {
-                commands.push({
-                    type: 'bookmark',
-                    title: item.title,
-                    action: () => window.open(item.url, '_blank'),
-                });
-            } else {
-                commands.push({
-                    type: 'folder',
-                    title: `Go to folder: ${item.title}`,
-                    action: () => loadBookmarks(item.id),
-                });
-            }
+            commands.push({
+                type: 'bookmark',
+                title: item.title,
+                action: () => window.open(item.url, '_blank'),
+            });
         });
         // Add other commands
         commands.push({
             type: 'command',
             title: 'Switch Theme',
-            action: () => themeToggle.click(),
+            action: () => themeSelector.focus(),
         });
         filteredCommands = commands;
     };
@@ -493,10 +511,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
             e.preventDefault();
             toggleCommandPalette();
+        } else if (e.key === '/' && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName) && !isCommandPaletteOpen) {
+            e.preventDefault();
+            searchInput.focus();
         }
     });
 
     commandPaletteBackdrop.addEventListener('click', toggleCommandPalette);
     
-    loadBookmarks(currentFolderId);
+    loadBookmarks();
 });

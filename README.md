@@ -23,7 +23,8 @@ Choose from stunning color schemes including:
 - **Glassmorphism Design**: Beautiful translucent cards with backdrop blur effects
 - **Responsive Grid Layout**: Automatically adjusts to your screen size
 - **Live Preview on Hover**: See webpage previews when hovering over bookmarks
-- **Folder Navigation**: Navigate through your bookmark folders with breadcrumb trails
+- **Flat Bookmark Launcher**: Shows bookmark links directly instead of making you browse folders first
+- **Optional Folder View**: Use the folder chip when you want to browse by folder
 - **Centered Layout**: Professional, centered grid with proper spacing
 
 ### 🔍 **Powerful Search**
@@ -44,7 +45,6 @@ Choose from stunning color schemes including:
 ### ⌨️ **Command Palette**
 - Press `Ctrl+K` (or `Cmd+K` on Mac) for quick access
 - Search bookmarks
-- Navigate folders
 - Switch themes
 - All from your keyboard
 
@@ -66,8 +66,7 @@ Choose from stunning color schemes including:
 
 ### Basic Navigation
 - Click on a **bookmark card** to open the link
-- Click on a **folder card** to navigate into that folder
-- Use the **breadcrumb trail** at the top to navigate back
+- Click the **Folders** chip to choose a folder, then click a folder card to show its bookmarks
 - **Hover over bookmarks** for 0.5 seconds to see a live preview
 
 ### Switching Themes
