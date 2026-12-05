@@ -18,6 +18,10 @@ body {
     font-family: sans-serif;
     margin: 0;
     transition: all 0.3s ease;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
 .app-header {
@@ -25,6 +29,9 @@ body {
     background: var(--header-bg);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--card-border);
+    position: relative;
+    z-index: 20;
+    flex: 0 0 auto;
 }
 
 .topbar {
@@ -49,18 +56,257 @@ body {
 }
 
 .brand-mark {
-    display: inline-grid;
     width: 30px;
     height: 30px;
-    place-items: center;
-    color: #11131d;
-    background: var(--accent-color);
-    border-radius: 10px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+    flex: 0 0 auto;
+    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.25));
 }
 
 .header-controls {
+    gap: 10px;
+}
+
+.icon-button {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+    color: var(--text-color);
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.icon-button svg {
+    width: 17px;
+    height: 17px;
+}
+
+.icon-button:hover,
+.icon-button:focus-visible,
+.icon-button.is-open {
+    color: var(--accent-color);
+    background: var(--hover-bg);
+    border-color: var(--accent-color);
+    outline: none;
+}
+
+.icon-button[data-tip]::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    padding: 6px 10px;
+    font-size: 12px;
+    white-space: nowrap;
+    color: #fff;
+    background: rgba(15, 16, 24, 0.95);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+}
+
+.icon-button[data-tip]:hover::after,
+.icon-button[data-tip]:focus-visible::after {
+    opacity: 1;
+}
+
+/* Settings popover, anchored under the gear */
+.settings-anchor {
+    position: relative;
+}
+
+.settings-panel {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: -4px;
+    width: 292px;
+    max-width: calc(100vw - 32px);
+    padding: 6px;
+    font-size: 13px;
+    color: var(--text-color);
+    background: rgba(17, 18, 27, 0.97);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5);
+    z-index: 30;
+}
+
+.settings-panel[hidden] {
+    display: none;
+}
+
+.settings-panel::before {
+    content: "";
+    position: absolute;
+    top: -7px;
+    right: 16px;
+    width: 12px;
+    height: 12px;
+    background: inherit;
+    border-left: 1px solid var(--card-border);
+    border-top: 1px solid var(--card-border);
+    border-top-left-radius: 2px;
+    transform: rotate(45deg);
+}
+
+.settings-group {
+    padding: 10px 10px 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.55;
+}
+
+.settings-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     gap: 12px;
+    min-height: 40px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+.settings-row:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.settings-row small {
+    display: block;
+    margin-top: 1px;
+    font-size: 11.5px;
+    opacity: 0.55;
+}
+
+.settings-row-stack {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    cursor: default;
+}
+
+.settings-row-stack[hidden] {
+    display: none;
+}
+
+.settings-row-stack input {
+    font: inherit;
+    font-size: 13px;
+    padding: 6px 10px;
+    color: var(--text-color);
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    outline: none;
+}
+
+.settings-row-stack input:focus {
+    border-color: var(--accent-color);
+}
+
+.settings-error {
+    color: #f7768e;
+    font-size: 12px;
+}
+
+.settings-line {
+    height: 1px;
+    margin: 6px 4px;
+    background: var(--card-border);
+}
+
+.pill-select {
+    position: relative;
+    display: inline-flex;
+}
+
+.pill-select::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 11px;
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-70%) rotate(45deg);
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+.pill-select select {
+    appearance: none;
+    height: 28px;
+    max-width: 160px;
+    padding: 0 28px 0 12px;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-color);
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    cursor: pointer;
+    outline: none;
+}
+
+.pill-select select:hover,
+.pill-select select:focus-visible {
+    border-color: var(--accent-color);
+}
+
+.pill-select option {
+    background: #1a1b26;
+    color: var(--text-color);
+}
+
+.switch {
+    appearance: none;
+    position: relative;
+    flex: 0 0 auto;
+    width: 36px;
+    height: 20px;
+    margin: 0;
+    border-radius: 999px;
+    background: var(--card-border);
+    cursor: pointer;
+    outline: none;
+    transition: background 0.15s ease;
+}
+
+.switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    transition: left 0.15s ease;
+}
+
+.switch:checked {
+    background: var(--accent-color);
+}
+
+.switch:checked::after {
+    left: 18px;
+}
+
+.switch:focus-visible {
+    box-shadow: 0 0 0 2px var(--accent-color);
 }
 
 .search-panel {
@@ -123,6 +369,14 @@ body {
     pointer-events: none;
 }
 
+.view-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
 .view-chips {
     display: flex;
     gap: 8px;
@@ -151,6 +405,14 @@ body {
     outline: none;
 }
 
+.view-chip:focus-visible {
+    box-shadow: 0 0 0 2px var(--accent-color);
+}
+
+.sort-chips .view-chip {
+    padding: 8px 13px;
+}
+
 .view-chip.active {
     color: #11131d;
     background: var(--accent-color);
@@ -158,7 +420,8 @@ body {
 }
 
 .grid {
-    height: calc(100vh - 231px);
+    flex: 1 1 auto;
+    min-height: 0;
     overflow-y: auto;
     position: relative;
     padding: 32px 32px 80px;
@@ -204,6 +467,52 @@ body {
     margin-bottom: 10px;
 }
 
+.card.kb-focus {
+    transform: translateY(-5px);
+    background: var(--hover-bg);
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 2px var(--accent-color), 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.star-button {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    color: var(--text-color);
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s ease, color 0.15s ease;
+    z-index: 2;
+}
+
+.card .star-button svg {
+    width: 16px;
+    height: 16px;
+}
+
+.card:hover .star-button,
+.card.kb-focus .star-button,
+.star-button.on,
+.star-button:focus-visible {
+    opacity: 1;
+}
+
+.star-button:hover {
+    color: var(--accent-color);
+}
+
+.star-button.on {
+    color: #e0af68;
+}
+
 .card .title {
     font-weight: bold;
     word-break: break-word;
@@ -214,39 +523,6 @@ body {
     text-align: center;
     margin-top: 50px;
     font-size: 18px;
-}
-
-/* Theme selector */
-.theme-switcher {
-    margin: 0;
-}
-
-#theme-selector {
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    color: var(--text-color);
-    padding: 8px 16px;
-    border-radius: 20px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    font-size: 14px;
-    outline: none;
-    backdrop-filter: blur(10px);
-}
-
-#theme-selector:hover {
-    background: var(--hover-bg);
-    border-color: var(--accent-color);
-}
-
-#theme-selector:focus {
-    border-color: var(--accent-color);
-}
-
-#theme-selector option {
-    background: var(--card-bg);
-    color: var(--text-color);
-    padding: 8px;
 }
 
 #breadcrumb {
@@ -288,71 +564,6 @@ body {
     border-top-left-radius: 4px;
     border-top-right-radius: 4px;
     opacity: 0.8;
-}
-
-.card.preview-active {
-    padding: 0;
-    overflow: hidden;
-}
-
-.card.preview-active img,
-.card.preview-active .title {
-    opacity: 0;
-    transition: opacity 0.2s ease-out;
-}
-
-.card iframe {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    border: none;
-    border-radius: 15px;
-    box-shadow: 0 0 10px rgba(0,0,0,0.2);
-    pointer-events: none; /* Make iframe non-interactive */
-}
-
-#sort-controls {
-    margin: 0;
-}
-
-#sort-dropdown {
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    color: var(--text-color);
-    padding: 8px 16px;
-    border-radius: 20px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    font-size: 14px;
-    outline: none;
-    backdrop-filter: blur(10px);
-}
-
-#sort-dropdown:hover {
-    background: var(--hover-bg);
-    border-color: var(--accent-color);
-}
-
-#sort-dropdown:focus {
-    border-color: var(--accent-color);
-}
-
-#sort-dropdown option {
-    background: var(--card-bg);
-    color: var(--text-color);
-    padding: 8px;
-}
-
-.card.no-preview::after {
-    content: '⃠';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 50px;
-    color: rgba(255, 0, 0, 0.5);
 }
 
 #command-palette {
@@ -427,25 +638,263 @@ body {
     border-bottom: none;
 }
 
+/* Favorites and Most visited rows */
+.pin-section {
+    flex: 0 0 auto;
+    padding: 16px 32px 0;
+}
+
+.pin-section[hidden] {
+    display: none;
+}
+
+.pin-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.pin-head h2 {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.7;
+}
+
+.pin-head small {
+    font-size: 12px;
+    opacity: 0.55;
+}
+
+.pin-row {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+}
+
+.pin-pill {
+    position: relative;
+    flex: 0 0 auto;
+    display: inline-flex;
+    max-width: 220px;
+    height: 38px;
+    box-sizing: border-box;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    backdrop-filter: blur(10px);
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.pin-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 0 14px 0 9px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-color);
+    text-decoration: none;
+    border-radius: 999px;
+    outline: none;
+}
+
+.pin-pill span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pin-pill img {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+    border-radius: 5px;
+}
+
+.pin-pill:hover,
+.pin-pill:focus-within {
+    background: var(--hover-bg);
+    border-color: var(--accent-color);
+    outline: none;
+}
+
+.pin-pill.dragging {
+    opacity: 0.4;
+}
+
+.pin-remove {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    line-height: 1;
+    color: var(--text-color);
+    background: var(--hover-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 50%;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.pin-pill:hover .pin-remove,
+.pin-pill:focus-within .pin-remove {
+    opacity: 1;
+}
+
+.pin-empty {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 14px;
+    box-sizing: border-box;
+    font-size: 13px;
+    border: 1px dashed var(--card-border);
+    border-radius: 12px;
+    opacity: 0.85;
+}
+
+.pin-empty svg {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+    color: var(--accent-color);
+}
+
+/* Keyboard shortcuts sheet */
+.shortcuts-overlay {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1001;
+}
+
+.shortcuts-overlay[hidden] {
+    display: none;
+}
+
+.shortcuts-sheet {
+    width: min(640px, 100%);
+    padding: 18px 20px;
+    box-sizing: border-box;
+    color: var(--text-color);
+    background: var(--hover-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 15px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(15px);
+}
+
+.shortcuts-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 0 28px;
+    margin: 0;
+}
+
+.shortcuts-list div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    font-size: 13px;
+    border-bottom: 1px solid var(--card-border);
+}
+
+.shortcuts-list dd {
+    margin: 0;
+}
+
+kbd {
+    padding: 2px 7px;
+    font: 12px ui-monospace, SFMono-Regular, Menlo, monospace;
+    white-space: nowrap;
+    color: var(--text-color);
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+}
+
+/* Screen-reader-only live region */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.shortcuts-sheet:focus {
+    outline: none;
+}
+
+/* Toolbar popup: Chrome sizes the popup from the page, so give it a fixed box (max 800x600). */
+html.popup body {
+    width: 780px;
+    height: 580px;
+}
+
+/* Toast */
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    max-width: calc(100vw - 32px);
+    padding: 9px 16px;
+    font-size: 13px;
+    color: #fff;
+    background: rgba(15, 16, 24, 0.92);
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    transform: translateX(-50%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 1002;
+}
+
+.toast.show {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}
+
 @media (max-width: 700px) {
     .app-header {
         padding: 16px 18px 22px;
     }
 
     .topbar {
-        align-items: stretch;
-        flex-direction: column;
         margin-bottom: 22px;
     }
 
-    .header-controls {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-    }
-
-    #theme-selector,
-    #sort-dropdown {
-        width: 100%;
+    .pin-section {
+        padding: 14px 16px 0;
     }
 
     .search-container input {
@@ -454,7 +903,21 @@ body {
     }
 
     .grid {
-        height: calc(100vh - 288px);
         padding: 24px 16px 72px;
     }
+}
+
+/* Pinned folders: the pill opens the folder inside Bookie */
+button.pin-link {
+    background: transparent;
+    border: 0;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.pin-link > svg {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+    color: var(--accent-color);
 }

@@ -10,32 +10,72 @@
     <header class="app-header">
         <div class="topbar">
             <div class="brand">
-                <span class="brand-mark">B</span>
+                <svg class="brand-mark" viewBox="0 0 128 128" aria-hidden="true">
+                    <rect width="128" height="128" rx="30" fill="var(--accent-color)"/>
+                    <path d="M40 24h48a6 6 0 0 1 6 6v76l-30-20-30 20V30a6 6 0 0 1 6-6z" fill="#1a1b26"/>
+                    <circle cx="64" cy="52" r="10" fill="var(--accent-color)"/>
+                </svg>
                 <span>Bookie</span>
             </div>
             <div class="header-controls">
-                <div class="theme-switcher">
-                    <select id="theme-selector" aria-label="Choose theme">
-                        <option value="tokyo-night">Tokyo Night</option>
-                        <option value="rose-pine">Rose Pine</option>
-                        <option value="catppuccin-mocha">Catppuccin Mocha</option>
-                        <option value="nord">Nord</option>
-                        <option value="gruvbox">Gruvbox Dark</option>
-                        <option value="dracula">Dracula</option>
-                        <option value="everforest">Everforest</option>
-                        <option value="kanagawa">Kanagawa</option>
-                        <option value="pulsar">Pulsar</option>
-                        <option value="solarized-dark">Solarized Dark</option>
-                        <option value="matte-black">Matte Black</option>
-                        <option value="synthwave">Synthwave '84</option>
-                    </select>
-                </div>
-                <div id="sort-controls">
-                    <select id="sort-dropdown" aria-label="Sort bookmarks">
-                        <option value="most-recent" selected>Recent</option>
-                        <option value="a-z">A-Z</option>
-                        <option value="z-a">Z-A</option>
-                    </select>
+                <button id="password-button" class="icon-button" type="button" aria-label="Open password manager" data-tip="Open password manager" hidden>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2M17 6l3 3M14.5 8.5l2 2"/></svg>
+                </button>
+                <div class="settings-anchor">
+                    <button id="settings-button" class="icon-button" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settings-panel">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+                    </button>
+                    <div id="settings-panel" class="settings-panel" role="dialog" aria-label="Settings" hidden>
+                        <div class="settings-group">Look</div>
+                        <label class="settings-row" for="theme-selector">
+                            <span>Theme</span>
+                            <span class="pill-select">
+                                <select id="theme-selector">
+                                    <option value="tokyo-night">Tokyo Night</option>
+                                    <option value="rose-pine">Rose Pine</option>
+                                    <option value="catppuccin-mocha">Catppuccin Mocha</option>
+                                    <option value="nord">Nord</option>
+                                    <option value="gruvbox">Gruvbox Dark</option>
+                                    <option value="dracula">Dracula</option>
+                                    <option value="everforest">Everforest</option>
+                                    <option value="kanagawa">Kanagawa</option>
+                                    <option value="pulsar">Pulsar</option>
+                                    <option value="solarized-dark">Solarized Dark</option>
+                                    <option value="matte-black">Matte Black</option>
+                                    <option value="synthwave">Synthwave '84</option>
+                                </select>
+                            </span>
+                        </label>
+                        <div class="settings-line"></div>
+                        <div class="settings-group">Password button</div>
+                        <label class="settings-row" for="setting-pm">
+                            <span>Opens</span>
+                            <span class="pill-select">
+                                <select id="setting-pm">
+                                    <option value="gpm">Google Passwords</option>
+                                    <option value="1p">1Password</option>
+                                    <option value="bw">Bitwarden</option>
+                                    <option value="custom">Custom URL…</option>
+                                    <option value="off">Hidden</option>
+                                </select>
+                            </span>
+                        </label>
+                        <div id="setting-pm-url-row" class="settings-row settings-row-stack" hidden>
+                            <label for="setting-pm-url">Vault address</label>
+                            <input id="setting-pm-url" type="url" placeholder="https://vault.example.com" autocomplete="off" spellcheck="false">
+                            <small id="setting-pm-url-error" class="settings-error" hidden>Enter an address that starts with https://</small>
+                        </div>
+                        <div class="settings-line"></div>
+                        <div class="settings-group">Show on new tab</div>
+                        <label class="settings-row" for="setting-favorites">
+                            <span>Favorites row</span>
+                            <input id="setting-favorites" class="switch" type="checkbox">
+                        </label>
+                        <label class="settings-row" for="setting-topsites">
+                            <span>Most visited<small>Needs one extra permission</small></span>
+                            <input id="setting-topsites" class="switch" type="checkbox">
+                        </label>
+                    </div>
                 </div>
             </div>
         </div>
@@ -45,13 +85,33 @@
                 <input type="text" id="search-input" placeholder="Type a title or URL..." autocomplete="off" autofocus>
                 <span class="search-shortcut">/</span>
             </div>
-            <div class="view-chips" role="tablist" aria-label="Bookmark view">
-                <button class="view-chip active" type="button" data-view="bookmarks" aria-selected="true">Bookmarks</button>
-                <button class="view-chip" type="button" data-view="folders" aria-selected="false">Folders</button>
+            <div class="view-bar">
+                <div class="view-chips" role="tablist" aria-label="Bookmark view">
+                    <button class="view-chip active" type="button" role="tab" data-view="bookmarks" aria-selected="true">Bookmarks</button>
+                    <button class="view-chip" type="button" role="tab" data-view="folders" aria-selected="false">Folders</button>
+                </div>
+                <div class="view-chips sort-chips" role="group" aria-label="Sort bookmarks">
+                    <button class="view-chip active" type="button" data-sort="most-recent" aria-pressed="true">Recent</button>
+                    <button class="view-chip" type="button" data-sort="a-z" aria-pressed="false">A–Z</button>
+                    <button class="view-chip" type="button" data-sort="z-a" aria-pressed="false">Z–A</button>
+                </div>
             </div>
             <div id="breadcrumb"></div>
         </div>
     </header>
+    <section id="favorites-section" class="pin-section" aria-labelledby="favorites-heading" hidden>
+        <div class="pin-head">
+            <h2 id="favorites-heading">Favorites</h2>
+            <small id="favorites-hint"></small>
+        </div>
+        <div id="favorites-row" class="pin-row"></div>
+    </section>
+    <section id="topsites-section" class="pin-section" aria-labelledby="topsites-heading" hidden>
+        <div class="pin-head">
+            <h2 id="topsites-heading">Most visited</h2>
+        </div>
+        <div id="topsites-row" class="pin-row"></div>
+    </section>
     <main id="bookmarks-grid" class="grid">
         <div class="virtual-list"></div>
     </main>
@@ -69,5 +129,26 @@
         <ul id="command-results"></ul>
     </div>
     <div id="command-palette-backdrop" style="display: none;"></div>
+    <div id="shortcuts-overlay" class="shortcuts-overlay" hidden>
+        <div class="shortcuts-sheet" role="dialog" aria-modal="true" aria-labelledby="shortcuts-heading" tabindex="-1">
+            <div class="pin-head">
+                <h2 id="shortcuts-heading">Keyboard shortcuts</h2>
+                <small>Press ? to close</small>
+            </div>
+            <dl class="shortcuts-list">
+                <div><dt>Focus search</dt><dd><kbd>/</kbd></dd></div>
+                <div><dt>Command palette</dt><dd><kbd>Ctrl K</kbd></dd></div>
+                <div><dt>Move between bookmarks</dt><dd><kbd>← ↑ → ↓</kbd></dd></div>
+                <div><dt>Open bookmark</dt><dd><kbd>Enter</kbd></dd></div>
+                <div><dt>Open in new tab</dt><dd><kbd>Ctrl Enter</kbd></dd></div>
+                <div><dt>Pin / unpin</dt><dd><kbd>F</kbd></dd></div>
+                <div><dt>Open favorite 1–9</dt><dd><kbd>Alt 1 … 9</kbd></dd></div>
+                <div><dt>Password manager</dt><dd><kbd>Shift P</kbd></dd></div>
+                <div><dt>Back to search</dt><dd><kbd>Esc</kbd></dd></div>
+            </dl>
+        </div>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="sr-status" class="sr-only" aria-live="polite"></div>
 </body>
 </html>
