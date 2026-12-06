@@ -62,8 +62,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const openInNewTab = (url, active = true) => {
         chrome.tabs.create({ url, active }).catch(cantOpen);
     };
+    // Navigate this exact tab (not just "the active tab") so a click can never change another tab.
     const openInThisTab = (url) => {
-        chrome.tabs.update({ url }).catch(cantOpen);
+        chrome.tabs.getCurrent()
+            .then(tab => (tab ? chrome.tabs.update(tab.id, { url }) : chrome.tabs.update({ url })))
+            .catch(cantOpen);
+    };
+    // A plain click replaces this new tab, like any link. Ctrl/Cmd+click or a middle click
+    // opens a background tab instead, matching Ctrl+Enter.
+    const wantsNewTab = (e) => e.ctrlKey || e.metaKey || e.button === 1;
+    const openFromClick = (e, url) => {
+        if (wantsNewTab(e)) openInNewTab(url, false);
+        else openInThisTab(url);
     };
 
     // ---------- Theme management ----------
@@ -326,8 +336,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (bookmark.url) {
             card.classList.add('bookmark-card');
 
-            card.addEventListener('click', () => {
-                openInNewTab(bookmark.url);
+            card.addEventListener('click', (e) => openFromClick(e, bookmark.url));
+            card.addEventListener('auxclick', (e) => {
+                if (e.button === 1) openFromClick(e, bookmark.url);
+            });
+            // Stop the middle-click autoscroll cursor so the auxclick opens the tab cleanly.
+            card.addEventListener('mousedown', (e) => {
+                if (e.button === 1) e.preventDefault();
             });
 
             card.appendChild(createFavicon(bookmark.url));
@@ -511,7 +526,12 @@ document.addEventListener('DOMContentLoaded', () => {
             link.rel = 'noopener noreferrer';
             link.addEventListener('click', (e) => {
                 e.preventDefault();
-                openInNewTab(item.url);
+                openFromClick(e, item.url);
+            });
+            link.addEventListener('auxclick', (e) => {
+                if (e.button !== 1) return;
+                e.preventDefault();
+                openFromClick(e, item.url);
             });
             link.appendChild(createFavicon(item.url, 32));
         }
@@ -899,7 +919,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 type: 'bookmark',
                 title: item.title,
                 keywords: item.url,
-                action: () => openInNewTab(item.url),
+                action: () => openInThisTab(item.url),
             });
         });
         filteredCommands = commands;
