@@ -10,6 +10,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const sortChips = document.querySelectorAll('.view-chip[data-sort]');
 
     const passwordButton = document.getElementById('password-button');
+    const modeButton = document.getElementById('mode-button');
+    const appearanceSelect = document.getElementById('setting-appearance');
     const settingsButton = document.getElementById('settings-button');
     const settingsPanel = document.getElementById('settings-panel');
     const pmSelect = document.getElementById('setting-pm');
@@ -699,7 +701,19 @@ document.addEventListener('DOMContentLoaded', () => {
     // ---------- Settings panel ----------
     const saveSettings = () => chrome.storage.sync.set({ settings });
 
+    // ---------- Light / dark mode ----------
+    const setAppearance = (value) => {
+        settings = { ...settings, appearance: value };
+        Bookie.setAppearance(value);
+        saveSettings();
+        renderSettingsControls();
+    };
+    modeButton.addEventListener('click', () => setAppearance(Bookie.toggledAppearance()));
+    appearanceSelect.addEventListener('change', () => setAppearance(appearanceSelect.value));
+    Bookie.onModeChange(() => Bookie.renderModeButton(modeButton));
+
     const renderSettingsControls = () => {
+        appearanceSelect.value = settings.appearance;
         pmSelect.value = settings.pm;
         pmUrlRow.hidden = settings.pm !== 'custom';
         pmUrlInput.value = settings.pmUrl;
@@ -801,6 +815,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Our own saves echo back here too; re-rendering then would wipe what the user is typing.
             if (incoming && JSON.stringify(incoming) !== JSON.stringify(settings)) {
                 settings = incoming;
+                Bookie.setAppearance(settings.appearance);
                 renderSettingsControls();
                 renderPasswordButton();
                 renderFavorites();
@@ -910,6 +925,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         commands.push({ type: 'command', title: 'Keyboard shortcuts', keywords: 'help keys', action: () => toggleShortcuts(true) });
         commands.push({ type: 'command', title: 'Settings', keywords: 'preferences options', action: openSettings });
+        commands.push({ type: 'command', title: 'Light mode', keywords: 'appearance theme day bright', action: () => setAppearance('light') });
+        commands.push({ type: 'command', title: 'Dark mode', keywords: 'appearance theme night', action: () => setAppearance('dark') });
+        commands.push({ type: 'command', title: 'Match system appearance', keywords: 'light dark auto mode', action: () => setAppearance('system') });
         Object.entries(themes).forEach(([key, theme]) => {
             commands.push({ type: 'command', title: `Theme: ${theme.name}`, keywords: 'switch theme', action: () => setTheme(key) });
         });
@@ -1110,9 +1128,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const stored = result || {};
         const themeKey = themes[stored.selectedTheme] ? stored.selectedTheme : 'tokyo-night';
         themeSelector.value = themeKey;
-        applyTheme(themeKey);
-
         settings = { ...DEFAULT_SETTINGS, ...(stored.settings || {}) };
+        Bookie.setAppearance(settings.appearance);
+        applyTheme(themeKey);
         favorites = Array.isArray(stored.favorites) ? stored.favorites : [];
 
         renderSettingsControls();

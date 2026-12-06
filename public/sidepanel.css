@@ -6,6 +6,29 @@
     --hover-bg: rgba(36, 40, 59, 0.9);
     --accent-color: #7aa2f7;
     --header-bg: rgba(26, 27, 38, 0.3);
+    --star: #e0af68;
+    --toast-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --fav-shadow: none;
+    --dim: 0.6; /* opacity for secondary text */
+}
+
+/* Light mode: tinted shadows, a darker star, and stronger secondary text for contrast. */
+html[data-mode="light"] {
+    --star: #b7770a;
+    --toast-shadow: 0 8px 24px rgba(31, 35, 64, 0.14);
+    --fav-shadow: 0 1px 2px rgba(31, 35, 64, 0.06), 0 4px 12px rgba(31, 35, 64, 0.06);
+    --dim: 0.78;
+}
+
+@media (prefers-color-scheme: light) {
+    html:not([data-mode]) {
+        --bg-gradient: linear-gradient(135deg, #e9ebf3 0%, #dde1ee 100%);
+        --text-color: #343b58;
+        --card-bg: rgba(255, 255, 255, 0.78);
+        --card-border: rgba(28, 114, 231, 0.16);
+        --hover-bg: #ffffff;
+        --accent-color: #1c72e7;
+    }
 }
 
 * {
@@ -83,7 +106,7 @@ button {
 
 .sp-search input::placeholder {
     color: var(--text-color);
-    opacity: 0.55;
+    opacity: var(--dim);
 }
 
 .sp-search input::-webkit-search-cancel-button {
@@ -157,6 +180,7 @@ button {
     background: var(--card-bg);
     border: 1px solid var(--card-border);
     border-radius: 12px;
+    box-shadow: var(--fav-shadow);
     cursor: pointer;
     transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
 }
@@ -256,13 +280,13 @@ button {
 
 .sp-sub {
     font-size: 11px;
-    opacity: 0.6;
+    opacity: var(--dim);
 }
 
 .sp-count {
     flex: 0 0 auto;
     font-size: 11px;
-    opacity: 0.55;
+    opacity: var(--dim);
 }
 
 /* Top-level folders (Bookmarks bar, Other bookmarks) read as section labels. */
@@ -314,13 +338,13 @@ button {
 }
 
 .sp-star.on {
-    color: #e0af68;
+    color: var(--star);
 }
 
 .sp-more {
     padding: 8px 10px;
     font-size: 12px;
-    opacity: 0.6;
+    opacity: var(--dim);
 }
 
 .sp-empty {
@@ -346,7 +370,7 @@ button {
     background: var(--hover-bg);
     border: 1px solid var(--card-border);
     border-radius: 999px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    box-shadow: var(--toast-shadow);
     transform: translate(-50%, 12px);
     opacity: 0;
     pointer-events: none;

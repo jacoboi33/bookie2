@@ -16,10 +16,13 @@ const Bookie = (() => {
         pmUrl: '',
         showFavorites: true,
         showTopSites: false,
+        appearance: 'system', // 'system', 'light' or 'dark'
     };
 
     const STAR_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg>';
     const FOLDER_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h3.6l2.2 2.2h7.2A2.5 2.5 0 0 1 21 8.7v8.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>';
+    const SUN_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+    const MOON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.6 6.6 0 0 0 10.7 10.7z"/></svg>';
     const FALLBACK_ICON = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><text y="18" font-size="18">🔖</text></svg>';
 
     // ---------- Icons ----------
@@ -46,10 +49,23 @@ const Bookie = (() => {
         return img;
     };
 
-    // ---------- Themes (themes.js defines the global `themes`) ----------
+    // ---------- Themes and light/dark mode (themes.js defines the global `themes`) ----------
+    // Every theme has a dark palette and a `light` one. `appearance` picks between them:
+    // 'system' follows the computer's setting (and changes with it), 'light'/'dark' pin one.
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+    let currentThemeKey = 'tokyo-night';
+    let appearance = 'system';
+    const modeListeners = [];
+
+    const systemMode = () => (systemDark.matches ? 'dark' : 'light');
+    const currentMode = () => (appearance === 'light' || appearance === 'dark' ? appearance : systemMode());
+
     const applyTheme = (themeKey) => {
-        const theme = themes[themeKey];
-        if (!theme) return;
+        if (themes[themeKey]) currentThemeKey = themeKey;
+        const base = themes[currentThemeKey];
+        if (!base) return;
+        const mode = currentMode();
+        const theme = mode === 'light' && base.light ? base.light : base;
         const root = document.documentElement;
         root.style.setProperty('--bg-gradient', theme.background);
         root.style.setProperty('--text-color', theme.textColor);
@@ -58,8 +74,39 @@ const Bookie = (() => {
         root.style.setProperty('--hover-bg', theme.hoverBg);
         root.style.setProperty('--accent-color', theme.accent);
         root.style.setProperty('--header-bg', theme.headerBg);
+        root.dataset.mode = mode;
+        root.style.colorScheme = mode;
         document.body.style.background = theme.background;
+        modeListeners.forEach(fn => fn(mode));
     };
+
+    const setAppearance = (value) => {
+        appearance = value === 'light' || value === 'dark' ? value : 'system';
+        applyTheme(currentThemeKey);
+    };
+
+    // The header button flips between light and dark. Flipping back to what the computer
+    // uses returns to 'system', so Bookie keeps following the computer from then on.
+    const toggledAppearance = () => {
+        const next = currentMode() === 'dark' ? 'light' : 'dark';
+        return next === systemMode() ? 'system' : next;
+    };
+
+    // Shows the mode a click switches to, with a label that says so.
+    const renderModeButton = (button) => {
+        if (!button) return;
+        const goingDark = currentMode() === 'light';
+        const label = goingDark ? 'Switch to dark mode' : 'Switch to light mode';
+        button.innerHTML = goingDark ? MOON_SVG : SUN_SVG;
+        button.setAttribute('aria-label', label);
+        if (button.hasAttribute('data-tip')) button.setAttribute('data-tip', label);
+        else button.title = label;
+    };
+
+    const onModeChange = (fn) => modeListeners.push(fn);
+    systemDark.addEventListener('change', () => {
+        if (appearance === 'system') applyTheme(currentThemeKey);
+    });
 
     // ---------- Settings ----------
     const isAllowedVaultUrl = (value) => /^(https:\/\/|chrome:\/\/)\S+$/i.test((value || '').trim());
@@ -170,7 +217,7 @@ const Bookie = (() => {
     return {
         MAX_FAVORITES, MAX_PIN_URL, MAX_PIN_TITLE, PASSWORD_MANAGERS, DEFAULT_SETTINGS,
         STAR_SVG, FOLDER_SVG, FALLBACK_ICON,
-        faviconUrl, createFavicon, applyTheme, isAllowedVaultUrl, getPasswordManager, loadInstallId,
+        faviconUrl, createFavicon, applyTheme, setAppearance, currentMode, toggledAppearance, renderModeButton, onModeChange, isAllowedVaultUrl, getPasswordManager, loadInstallId,
         findNode, isFolderPin, folderPath, findFolderByPath, resolveFolderPin, sameFolderPin,
         pinIndex, makePin, visibleFavorites,
     };

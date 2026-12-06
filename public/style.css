@@ -1,12 +1,64 @@
 :root {
     --bg-gradient: linear-gradient(135deg, #1a1b26 0%, #24283b 100%);
     --text-color: #a9b1d6;
-    --muted-text: rgba(169, 177, 214, 0.72);
     --card-bg: rgba(36, 40, 59, 0.6);
     --card-border: rgba(125, 207, 255, 0.2);
     --hover-bg: rgba(36, 40, 59, 0.9);
     --accent-color: #7aa2f7;
     --header-bg: rgba(26, 27, 38, 0.3);
+    --muted-text: color-mix(in srgb, var(--text-color) 72%, transparent);
+    --surface: rgba(17, 18, 27, 0.97);
+    --row-hover: rgba(255, 255, 255, 0.04);
+    --option-bg: #1a1b26;
+    --chips-bg: rgba(0, 0, 0, 0.12);
+    --on-accent: #11131d;
+    --danger: #f7768e;
+    --star: #e0af68;
+    --backdrop: rgba(0, 0, 0, 0.5);
+    --shadow-soft: none;
+    --shadow-card: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    --shadow-card-hover: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    --shadow-pop: 0 20px 44px rgba(0, 0, 0, 0.5);
+    --shadow-search: 0 18px 60px rgba(0, 0, 0, 0.22);
+    --shadow-search-focus: 0 22px 70px rgba(0, 0, 0, 0.28);
+    --shadow-chip: 0 8px 24px rgba(0, 0, 0, 0.22);
+    --tip-bg: rgba(15, 16, 24, 0.95);
+    --brand-ribbon: #1a1b26;
+}
+
+/* Light mode: soft, tinted shadows instead of black ones, white text on the accent,
+   and darker star and error colors so they read on a light background. */
+html[data-mode="light"] {
+    --muted-text: color-mix(in srgb, var(--text-color) 86%, transparent);
+    --surface: rgba(255, 255, 255, 0.97);
+    --row-hover: color-mix(in srgb, var(--accent-color) 8%, transparent);
+    --option-bg: #ffffff;
+    --chips-bg: rgba(255, 255, 255, 0.55);
+    --on-accent: #ffffff;
+    --danger: #c4314b;
+    --star: #b7770a;
+    --backdrop: rgba(36, 40, 59, 0.28);
+    --shadow-soft: 0 1px 2px rgba(31, 35, 64, 0.06), 0 6px 18px rgba(31, 35, 64, 0.07);
+    --shadow-card: 0 1px 2px rgba(31, 35, 64, 0.05), 0 8px 24px rgba(31, 35, 64, 0.07);
+    --shadow-card-hover: 0 2px 4px rgba(31, 35, 64, 0.06), 0 16px 36px color-mix(in srgb, var(--accent-color) 18%, transparent);
+    --shadow-pop: 0 2px 6px rgba(31, 35, 64, 0.06), 0 18px 48px rgba(31, 35, 64, 0.16);
+    --shadow-search: 0 1px 2px rgba(31, 35, 64, 0.05), 0 10px 30px rgba(31, 35, 64, 0.08);
+    --shadow-search-focus: 0 12px 36px rgba(31, 35, 64, 0.1);
+    --shadow-chip: 0 4px 14px color-mix(in srgb, var(--accent-color) 35%, transparent);
+    --tip-bg: rgba(36, 40, 59, 0.94);
+    --brand-ribbon: #ffffff;
+}
+
+/* Before the saved theme loads, match the computer's mode so a light system doesn't flash dark. */
+@media (prefers-color-scheme: light) {
+    html:not([data-mode]) {
+        --bg-gradient: linear-gradient(135deg, #e9ebf3 0%, #dde1ee 100%);
+        --text-color: #343b58;
+        --card-bg: rgba(255, 255, 255, 0.78);
+        --card-border: rgba(28, 114, 231, 0.16);
+        --hover-bg: #ffffff;
+        --accent-color: #1c72e7;
+    }
 }
 
 body {
@@ -62,6 +114,10 @@ body {
     filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.25));
 }
 
+html[data-mode="light"] .brand-mark {
+    filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--accent-color) 30%, transparent));
+}
+
 .header-controls {
     gap: 10px;
 }
@@ -105,7 +161,7 @@ body {
     font-size: 12px;
     white-space: nowrap;
     color: #fff;
-    background: rgba(15, 16, 24, 0.95);
+    background: var(--tip-bg);
     border: 1px solid var(--card-border);
     border-radius: 8px;
     opacity: 0;
@@ -132,10 +188,10 @@ body {
     padding: 6px;
     font-size: 13px;
     color: var(--text-color);
-    background: rgba(17, 18, 27, 0.97);
+    background: var(--surface);
     border: 1px solid var(--card-border);
     border-radius: 14px;
-    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--shadow-pop);
     z-index: 30;
 }
 
@@ -179,7 +235,7 @@ body {
 }
 
 .settings-row:hover {
-    background: rgba(255, 255, 255, 0.04);
+    background: var(--row-hover);
 }
 
 .settings-row small {
@@ -216,7 +272,7 @@ body {
 }
 
 .settings-error {
-    color: #f7768e;
+    color: var(--danger);
     font-size: 12px;
 }
 
@@ -285,7 +341,7 @@ body {
 }
 
 .pill-select option {
-    background: #1a1b26;
+    background: var(--option-bg);
     color: var(--text-color);
 }
 
@@ -357,14 +413,14 @@ body {
     color: var(--text-color);
     backdrop-filter: blur(10px);
     transition: all 0.3s ease;
-    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.22);
+    box-shadow: var(--shadow-search);
 }
 
 .search-container input:focus {
     outline: none;
     border-color: var(--accent-color);
     background: var(--hover-bg);
-    box-shadow: 0 22px 70px rgba(0, 0, 0, 0.28), 0 0 0 4px rgba(122, 162, 247, 0.12);
+    box-shadow: var(--shadow-search-focus), 0 0 0 4px color-mix(in srgb, var(--accent-color) 14%, transparent);
 }
 
 .search-container input::placeholder {
@@ -399,7 +455,7 @@ body {
     display: flex;
     gap: 8px;
     padding: 4px;
-    background: rgba(0, 0, 0, 0.12);
+    background: var(--chips-bg);
     border: 1px solid var(--card-border);
     border-radius: 999px;
 }
@@ -432,9 +488,9 @@ body {
 }
 
 .view-chip.active {
-    color: #11131d;
+    color: var(--on-accent);
     background: var(--accent-color);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    box-shadow: var(--shadow-chip);
 }
 
 .grid {
@@ -461,7 +517,7 @@ body {
     border: 1px solid var(--card-border);
     border-radius: 15px;
     padding: 20px;
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    box-shadow: var(--shadow-card);
     backdrop-filter: blur(15px);
     transition: all 0.3s ease;
     display: flex;
@@ -477,6 +533,7 @@ body {
     transform: translateY(-5px);
     background: var(--hover-bg);
     border-color: var(--accent-color);
+    box-shadow: var(--shadow-card-hover);
 }
 
 .card img {
@@ -489,7 +546,7 @@ body {
     transform: translateY(-5px);
     background: var(--hover-bg);
     border-color: var(--accent-color);
-    box-shadow: 0 0 0 2px var(--accent-color), 0 12px 32px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 0 0 2px var(--accent-color), var(--shadow-card-hover);
 }
 
 .star-button {
@@ -528,7 +585,7 @@ body {
 }
 
 .star-button.on {
-    color: #e0af68;
+    color: var(--star);
 }
 
 .card .title {
@@ -594,7 +651,7 @@ body {
     background: var(--card-bg);
     border: 1px solid var(--card-border);
     border-radius: 15px;
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+    box-shadow: var(--shadow-pop);
     backdrop-filter: blur(15px);
     z-index: 1000;
 }
@@ -605,7 +662,7 @@ body {
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0,0,0,0.5);
+    background: var(--backdrop);
     z-index: 999;
     display: none;
 }
@@ -654,6 +711,16 @@ body {
 
 #command-results li:last-child {
     border-bottom: none;
+}
+
+/* Light mode: a solid white palette, with the selected row tinted by the accent. */
+html[data-mode="light"] #command-palette {
+    background: var(--surface);
+}
+
+html[data-mode="light"] #command-results li:hover,
+html[data-mode="light"] #command-results li.selected {
+    background: color-mix(in srgb, var(--accent-color) 9%, #ffffff);
 }
 
 /* Favorites and Most visited rows */
@@ -706,6 +773,7 @@ body {
     border: 1px solid var(--card-border);
     border-radius: 999px;
     backdrop-filter: blur(10px);
+    box-shadow: var(--shadow-soft);
     transition: background 0.15s ease, border-color 0.15s ease;
 }
 
@@ -799,7 +867,7 @@ body {
     display: grid;
     place-items: center;
     padding: 16px;
-    background: rgba(0, 0, 0, 0.5);
+    background: var(--backdrop);
     z-index: 1001;
 }
 
@@ -815,7 +883,7 @@ body {
     background: var(--hover-bg);
     border: 1px solid var(--card-border);
     border-radius: 15px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    box-shadow: var(--shadow-pop);
     backdrop-filter: blur(15px);
 }
 
@@ -876,7 +944,7 @@ kbd {
     padding: 9px 16px;
     font-size: 13px;
     color: #fff;
-    background: rgba(15, 16, 24, 0.92);
+    background: var(--tip-bg);
     border: 1px solid var(--card-border);
     border-radius: 999px;
     transform: translateX(-50%);

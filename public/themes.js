@@ -1,4 +1,6 @@
-// Omarchy-inspired themes for Bookie
+// Omarchy-inspired themes for Bookie. Each theme has a light version, based on
+// the theme's own light variant where one exists (Tokyo Night Day, Rose Pine Dawn,
+// Catppuccin Latte, Gruvbox Light, Solarized Light, Kanagawa Lotus, Everforest Light...).
 const themes = {
     'tokyo-night': {
         name: 'Tokyo Night',
@@ -9,6 +11,15 @@ const themes = {
         hoverBg: 'rgba(36, 40, 59, 0.9)',
         accent: '#7aa2f7',
         headerBg: 'rgba(26, 27, 38, 0.3)',
+        light: {
+            background: 'linear-gradient(135deg, #e9ebf3 0%, #dde1ee 100%)',
+            textColor: '#343b58',
+            cardBg: 'rgba(255, 255, 255, 0.78)',
+            cardBorder: 'rgba(28, 114, 231, 0.16)',
+            hoverBg: 'rgb(255, 255, 255)',
+            accent: '#1c72e7',
+            headerBg: 'rgba(255, 255, 255, 0.55)',
+        },
     },
     'rose-pine': {
         name: 'Rose Pine',
@@ -19,9 +30,18 @@ const themes = {
         hoverBg: 'rgba(38, 35, 58, 0.9)',
         accent: '#eb6f92',
         headerBg: 'rgba(25, 23, 36, 0.3)',
+        light: {
+            background: 'linear-gradient(135deg, #faf4ed 0%, #f2e9e1 100%)',
+            textColor: '#4c486a',
+            cardBg: 'rgba(255, 250, 243, 0.78)',
+            cardBorder: 'rgba(177, 92, 116, 0.16)',
+            hoverBg: 'rgb(255, 250, 243)',
+            accent: '#b15c74',
+            headerBg: 'rgba(255, 250, 243, 0.55)',
+        },
     },
     'catppuccin-mocha': {
-        name: 'Catppuccin Mocha',
+        name: 'Catppuccin',
         background: 'linear-gradient(135deg, #1e1e2e 0%, #313244 100%)',
         textColor: '#cdd6f4',
         cardBg: 'rgba(49, 50, 68, 0.6)',
@@ -29,6 +49,15 @@ const themes = {
         hoverBg: 'rgba(49, 50, 68, 0.9)',
         accent: '#89b4fa',
         headerBg: 'rgba(30, 30, 46, 0.3)',
+        light: {
+            background: 'linear-gradient(135deg, #eff1f5 0%, #e6e9ef 100%)',
+            textColor: '#484b63',
+            cardBg: 'rgba(255, 255, 255, 0.78)',
+            cardBorder: 'rgba(30, 102, 245, 0.16)',
+            hoverBg: 'rgb(255, 255, 255)',
+            accent: '#1e66f5',
+            headerBg: 'rgba(255, 255, 255, 0.55)',
+        },
     },
     'nord': {
         name: 'Nord',
@@ -39,9 +68,18 @@ const themes = {
         hoverBg: 'rgba(59, 66, 82, 0.9)',
         accent: '#88c0d0',
         headerBg: 'rgba(46, 52, 64, 0.3)',
+        light: {
+            background: 'linear-gradient(135deg, #eceff4 0%, #e5e9f0 100%)',
+            textColor: '#2e3440',
+            cardBg: 'rgba(255, 255, 255, 0.78)',
+            cardBorder: 'rgba(84, 119, 162, 0.16)',
+            hoverBg: 'rgb(255, 255, 255)',
+            accent: '#5477a2',
+            headerBg: 'rgba(255, 255, 255, 0.55)',
+        },
     },
     'gruvbox': {
-        name: 'Gruvbox Dark',
+        name: 'Gruvbox',
         background: 'linear-gradient(135deg, #282828 0%, #3c3836 100%)',
         textColor: '#ebdbb2',
         cardBg: 'rgba(60, 56, 54, 0.6)',
@@ -49,6 +87,15 @@ const themes = {
         hoverBg: 'rgba(60, 56, 54, 0.9)',
         accent: '#fe8019',
         headerBg: 'rgba(40, 40, 40, 0.3)',
+        light: {
+            background: 'linear-gradient(135deg, #fbf1c7 0%, #f2e5bc 100%)',
+            textColor: '#3c3836',
+            cardBg: 'rgba(249, 245, 215, 0.78)',
+            cardBorder: 'rgba(175, 58, 3, 0.16)',
+            hoverBg: 'rgb(249, 245, 215)',
+            accent: '#af3a03',
+            headerBg: 'rgba(249, 245, 215, 0.55)',
+        },
     },
     'dracula': {
         name: 'Dracula',
@@ -59,6 +106,15 @@ const themes = {
         hoverBg: 'rgba(68, 71, 90, 0.9)',
         accent: '#bd93f9',
         headerBg: 'rgba(40, 42, 54, 0.3)',
+        light: {
+            background: 'linear-gradient(135deg, #fffbeb 0%, #f6f0dc 100%)',
+            textColor: '#1f1f1f',
+            cardBg: 'rgba(255, 254, 247, 0.78)',
+            cardBorder: 'rgba(100, 74, 201, 0.16)',
+            hoverBg: 'rgb(255, 254, 247)',
+            accent: '#644ac9',
+            headerBg: 'rgba(255, 254, 247, 0.55)',
+        },
     },
     'everforest': {
         name: 'Everforest',
@@ -69,6 +125,15 @@ const themes = {
         hoverBg: 'rgba(52, 63, 68, 0.9)',
         accent: '#a7c080',
         headerBg: 'rgba(45, 53, 59, 0.3)',
+        light: {
+            background: 'linear-gradient(135deg, #fdf6e3 0%, #f3efda 100%)',
+            textColor: '#455056',
+            cardBg: 'rgba(255, 251, 239, 0.78)',
+            cardBorder: 'rgba(110, 126, 1, 0.16)',
+            hoverBg: 'rgb(255, 251, 239)',
+            accent: '#6e7e01',
+            headerBg: 'rgba(255, 251, 239, 0.55)',
+        },
     },
     'kanagawa': {
         name: 'Kanagawa',
@@ -79,6 +144,15 @@ const themes = {
         hoverBg: 'rgba(42, 42, 55, 0.9)',
         accent: '#7e9cd8',
         headerBg: 'rgba(31, 31, 40, 0.3)',
+        light: {
+            background: 'linear-gradient(135deg, #f2ecbc 0%, #e7dfb2 100%)',
+            textColor: '#444451',
+            cardBg: 'rgba(250, 246, 222, 0.78)',
+            cardBorder: 'rgba(77, 105, 155, 0.16)',
+            hoverBg: 'rgb(250, 246, 222)',
+            accent: '#4d699b',
+            headerBg: 'rgba(250, 246, 222, 0.55)',
+        },
     },
     'pulsar': {
         name: 'Pulsar',
@@ -89,9 +163,18 @@ const themes = {
         hoverBg: 'rgba(26, 31, 58, 0.9)',
         accent: '#8ab4f8',
         headerBg: 'rgba(10, 14, 39, 0.3)',
+        light: {
+            background: 'linear-gradient(135deg, #f5f8ff 0%, #e8eefc 100%)',
+            textColor: '#1f2a44',
+            cardBg: 'rgba(255, 255, 255, 0.78)',
+            cardBorder: 'rgba(26, 115, 232, 0.16)',
+            hoverBg: 'rgb(255, 255, 255)',
+            accent: '#1a73e8',
+            headerBg: 'rgba(255, 255, 255, 0.55)',
+        },
     },
     'solarized-dark': {
-        name: 'Solarized Dark',
+        name: 'Solarized',
         background: 'linear-gradient(135deg, #002b36 0%, #073642 100%)',
         textColor: '#839496',
         cardBg: 'rgba(7, 54, 66, 0.6)',
@@ -99,6 +182,15 @@ const themes = {
         hoverBg: 'rgba(7, 54, 66, 0.9)',
         accent: '#2aa198',
         headerBg: 'rgba(0, 43, 54, 0.3)',
+        light: {
+            background: 'linear-gradient(135deg, #fdf6e3 0%, #eee8d5 100%)',
+            textColor: '#3e4d52',
+            cardBg: 'rgba(255, 252, 242, 0.78)',
+            cardBorder: 'rgba(34, 129, 121, 0.16)',
+            hoverBg: 'rgb(255, 252, 242)',
+            accent: '#228179',
+            headerBg: 'rgba(255, 252, 242, 0.55)',
+        },
     },
     'matte-black': {
         name: 'Matte Black',
@@ -109,6 +201,15 @@ const themes = {
         hoverBg: 'rgba(26, 26, 26, 0.9)',
         accent: '#ffffff',
         headerBg: 'rgba(0, 0, 0, 0.3)',
+        light: {
+            background: 'linear-gradient(135deg, #fafafa 0%, #ececec 100%)',
+            textColor: '#1a1a1a',
+            cardBg: 'rgba(255, 255, 255, 0.78)',
+            cardBorder: 'rgba(26, 26, 26, 0.16)',
+            hoverBg: 'rgb(255, 255, 255)',
+            accent: '#1a1a1a',
+            headerBg: 'rgba(255, 255, 255, 0.55)',
+        },
     },
     'synthwave': {
         name: "Synthwave '84",
@@ -119,5 +220,14 @@ const themes = {
         hoverBg: 'rgba(42, 33, 57, 0.9)',
         accent: '#ff0080',
         headerBg: 'rgba(36, 27, 47, 0.3)',
+        light: {
+            background: 'linear-gradient(135deg, #fff4fa 0%, #f2ecff 100%)',
+            textColor: '#2a2139',
+            cardBg: 'rgba(255, 255, 255, 0.78)',
+            cardBorder: 'rgba(224, 21, 122, 0.16)',
+            hoverBg: 'rgb(255, 255, 255)',
+            accent: '#e0157a',
+            headerBg: 'rgba(255, 255, 255, 0.55)',
+        },
     },
 };

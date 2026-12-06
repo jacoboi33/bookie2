@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const list = document.getElementById('sp-list');
     const favsSection = document.getElementById('sp-favs-section');
     const favsRow = document.getElementById('sp-favs');
+    const modeButton = document.getElementById('sp-mode');
     const passwordButton = document.getElementById('sp-password');
     const settingsButton = document.getElementById('sp-settings');
     const emptyEl = document.getElementById('sp-empty');
@@ -488,6 +489,15 @@ document.addEventListener('DOMContentLoaded', () => {
         openUrl(pm.url);
     });
 
+    // Light/dark: saved to the shared settings, so the new tab page follows along.
+    modeButton.addEventListener('click', () => {
+        const appearance = Bookie.toggledAppearance();
+        settings = { ...settings, appearance };
+        Bookie.setAppearance(appearance);
+        chrome.storage.sync.set({ settings });
+    });
+    Bookie.onModeChange(() => Bookie.renderModeButton(modeButton));
+
     settingsButton.addEventListener('click', () => {
         openUrl(chrome.runtime.getURL('index.html#settings'));
     });
@@ -527,6 +537,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (changes.settings) {
             settings = { ...DEFAULT_SETTINGS, ...(changes.settings.newValue || {}) };
+            Bookie.setAppearance(settings.appearance);
             changed = true;
         }
         if (changes.selectedTheme && themes[changes.selectedTheme.newValue]) {
@@ -540,8 +551,9 @@ document.addEventListener('DOMContentLoaded', () => {
         installId = id;
         chrome.storage.sync.get(['selectedTheme', 'settings', 'favorites'], (result) => {
             const stored = result || {};
-            applyTheme(themes[stored.selectedTheme] ? stored.selectedTheme : 'tokyo-night');
             settings = { ...DEFAULT_SETTINGS, ...(stored.settings || {}) };
+            Bookie.setAppearance(settings.appearance);
+            applyTheme(themes[stored.selectedTheme] ? stored.selectedTheme : 'tokyo-night');
             favorites = Array.isArray(stored.favorites) ? stored.favorites : [];
             chrome.storage.local.get('panelExpanded', (local) => {
                 if (local && Array.isArray(local.panelExpanded)) expanded = new Set(local.panelExpanded);
