@@ -1,66 +1,51 @@
 # Privacy Policy for Bookie v2
 
-**Last Updated: December 3, 2025**
+**Last updated: December 5, 2026**
 
-## Overview
+Bookie v2 is a Chrome extension made by Carbon Studios (https://carbonstudios.dev). It shows your Chrome bookmarks on the new tab page and in Chrome's side panel.
 
-Bookie v2 is committed to protecting your privacy. This privacy policy explains how our Chrome extension handles your data.
+## The short version
 
-## Data Collection
+Bookie has no account, no analytics, no ads and no server. It does not collect, sell or share any data. Everything it does happens inside your own Chrome browser.
 
-**We do not collect any personal data.** Bookie v2 operates entirely within your browser and does not transmit any information to external servers.
+## What Bookie reads
 
-## Data Storage
+- **Your bookmarks**, so it can show, search and sort them. Bookie only reads them. It never edits, deletes or uploads them.
+- **Your most visited sites**, but only if you turn on the optional "Most visited" row in Settings. Chrome asks for your permission first, and you can turn it off at any time.
 
-### Local Storage
-Bookie v2 stores the following data locally in your browser:
-- **Bookmark Cache**: A local copy of your Chrome bookmarks for fast access
-- **Theme Preference**: Your selected color theme
-- **Sort Preference**: Your sorting preference (Recent, A-Z, or Z-A)
+## What Bookie stores, and where
 
-This data is stored using Chrome's built-in storage API and never leaves your device.
+Bookie keeps a few things using Chrome's built-in storage:
+
+- **On this computer only:** a cached copy of your bookmarks (so the page opens instantly), which folders you left open in the side panel, and a random ID that tells your computers apart for pinned folders.
+- **In Chrome Sync:** your theme, your favorites (pinned bookmarks and folders) and your settings, such as which password manager the key button opens. If you are signed in to Chrome with sync turned on, Chrome syncs these between your computers through your Google account, the same way it syncs your bookmarks. Bookie never sees or handles that sync itself.
+
+Removing the extension deletes this data from Chrome.
+
+## Site icons
+
+Site icons come from Chrome's own icon cache on your computer (Chrome's `favicon` permission). Bookie does not contact any website or icon service to show them.
+
+## Links you click
+
+When you click a bookmark, the password button or the "Made by Carbon Studios" link, Chrome opens that page like any other link. The Carbon Studios link includes a tag (`utm_source=bookie`) so the site can count visits from the extension. No other information is attached.
 
 ## Permissions
 
-Bookie v2 requests the following permissions:
+- `bookmarks`: read your bookmarks to display them.
+- `storage`: save your theme, favorites and settings as described above.
+- `favicon`: show site icons from Chrome's local icon cache.
+- `sidePanel`: show your bookmarks in Chrome's side panel.
+- `topSites` (optional, off by default): show your most visited sites, only if you turn it on.
 
-### `bookmarks`
-- **Purpose**: To read and display your bookmarks
-- **Usage**: Only reads your bookmarks to display them in the new tab page
-- **Does not**: Modify, delete, or share your bookmarks
+## Children
 
-### `storage`
-- **Purpose**: To save your preferences (theme, sort order)
-- **Usage**: Stores preferences locally in your browser
-- **Does not**: Send data to external servers
+Bookie does not collect information from anyone, including children under 13.
 
-## Third-Party Services
+## Changes
 
-### Google Favicon API
-Bookie v2 uses Google's public favicon service (`https://www.google.com/s2/favicons`) to display website icons. When you view a bookmark, your browser requests the favicon from Google's servers. This is a standard feature in most bookmark managers and browsers.
-
-**Note**: These requests are made directly from your browser to Google, not through our servers. We do not track or log these requests.
-
-## Data Sharing
-
-**We do not share any data with third parties.** Your bookmarks and preferences remain private and local to your browser.
-
-## Children's Privacy
-
-Bookie v2 does not knowingly collect any information from children under the age of 13. The extension is designed for general use and does not require any personal information.
-
-## Changes to This Privacy Policy
-
-We may update this privacy policy from time to time. We will notify users of any material changes by updating the "Last Updated" date at the top of this policy.
+If this policy changes, the date at the top will change with it.
 
 ## Contact
 
-If you have any questions about this privacy policy, please open an issue on our GitHub repository.
-
-## Consent
-
-By using Bookie v2, you consent to this privacy policy.
-
----
-
-**Your privacy matters. Your bookmarks stay yours. 🔒**
+Questions? Open an issue at https://github.com/jacoboi33/bookie2/issues or visit https://carbonstudios.dev.
