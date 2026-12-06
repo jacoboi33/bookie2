@@ -1,7 +1,8 @@
 {
   "name": "Bookie v2",
-  "version": "2.1.0",
-  "description": "Your bookmarks as a beautiful new tab: 12 Omarchy themes, instant search, favorites, keyboard shortcuts and a password button.",
+  "version": "2.2.0",
+  "description": "Your bookmarks as a beautiful new tab and side panel: 12 Omarchy themes, instant search, favorites and a password button.",
+  "homepage_url": "https://carbonstudios.dev",
   "manifest_version": 3,
   "chrome_url_overrides": {
     "newtab": "index.html"
@@ -9,20 +10,37 @@
   "permissions": [
     "bookmarks",
     "storage",
-    "favicon"
+    "favicon",
+    "sidePanel"
+  ],
+  "optional_permissions": [
+    "topSites"
   ],
   "background": {
     "service_worker": "background.js"
   },
   "action": {
-    "default_popup": "index.html?popup=1"
+    "default_title": "Open Bookie side panel",
+    "default_icon": {
+      "16": "logo-16.png",
+      "48": "logo-48.png",
+      "128": "logo-128.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+B"
+      },
+      "description": "Open the Bookie side panel"
+    }
   },
   "icons": {
     "16": "logo-16.png",
     "48": "logo-48.png",
     "128": "logo-128.png"
-  },
-  "optional_permissions": [
-    "topSites"
-  ]
+  }
 }

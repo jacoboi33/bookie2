@@ -40,48 +40,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const cardHeight = 150;
     const gap = 20;
 
-    const MAX_FAVORITES = 12;
-    const PASSWORD_MANAGERS = {
-        '1p': { name: '1Password', url: 'https://my.1password.com/' },
-        gpm: { name: 'Google Password Manager', url: 'chrome://password-manager/passwords' },
-        bw: { name: 'Bitwarden', url: 'https://vault.bitwarden.com/' },
-    };
-    const DEFAULT_SETTINGS = {
-        pm: 'gpm',
-        pmUrl: '',
-        showFavorites: true,
-        showTopSites: false,
-    };
+    const { MAX_FAVORITES, MAX_PIN_URL, MAX_PIN_TITLE, DEFAULT_SETTINGS, STAR_SVG, FOLDER_SVG, createFavicon, applyTheme, isFolderPin } = Bookie;
     let settings = { ...DEFAULT_SETTINGS };
     // Bookmarks: { url, title }, stored by URL because bookmark IDs differ per computer.
     // Folders: { kind: 'folder', id, origin, path, title }, see resolveFolderPin.
     let favorites = [];
     let installId = ''; // identifies this computer's Chrome profile; never synced
-
-    const FALLBACK_ICON = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><text y="18" font-size="18">🔖</text></svg>';
-
-    // Site icons come from Chrome's local favicon cache ("favicon" permission), so no bookmark data leaves the computer.
-    const faviconUrl = (pageUrl, size = 32) => {
-        const url = new URL(chrome.runtime.getURL('/_favicon/'));
-        url.searchParams.set('pageUrl', pageUrl);
-        url.searchParams.set('size', String(size));
-        return url.toString();
-    };
-
-    const createFavicon = (pageUrl, size = 32) => {
-        const img = document.createElement('img');
-        img.alt = '';
-        img.onerror = () => {
-            img.onerror = null;
-            img.src = FALLBACK_ICON;
-        };
-        try {
-            img.src = faviconUrl(pageUrl, size);
-        } catch (e) {
-            img.src = FALLBACK_ICON;
-        }
-        return img;
-    };
 
     // ---------- Toast ----------
     let toastTimer;
@@ -93,38 +57,16 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // ---------- Opening links ----------
-    // The page also runs as the toolbar popup (index.html?popup=1).
-    const isPopup = new URLSearchParams(window.location.search).has('popup');
-    if (isPopup) document.documentElement.classList.add('popup');
-
     const cantOpen = () => showToast("Chrome doesn't let extensions open that kind of link");
     // chrome.tabs leaves no window.opener behind and can open chrome:// pages.
     const openInNewTab = (url, active = true) => {
         chrome.tabs.create({ url, active }).catch(cantOpen);
     };
     const openInThisTab = (url) => {
-        chrome.tabs.update({ url })
-            .then(() => { if (isPopup) window.close(); })
-            .catch(cantOpen);
+        chrome.tabs.update({ url }).catch(cantOpen);
     };
 
     // ---------- Theme management ----------
-    const applyTheme = (themeKey) => {
-        const theme = themes[themeKey];
-        if (!theme) return;
-
-        const root = document.documentElement;
-        root.style.setProperty('--bg-gradient', theme.background);
-        root.style.setProperty('--text-color', theme.textColor);
-        root.style.setProperty('--card-bg', theme.cardBg);
-        root.style.setProperty('--card-border', theme.cardBorder);
-        root.style.setProperty('--hover-bg', theme.hoverBg);
-        root.style.setProperty('--accent-color', theme.accent);
-        root.style.setProperty('--header-bg', theme.headerBg);
-
-        document.body.style.background = theme.background;
-    };
-
     const setTheme = (themeKey) => {
         if (!themes[themeKey]) return;
         themeSelector.value = themeKey;
@@ -164,14 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    const findNode = (nodes, id) => {
-        for (const node of nodes || []) {
-            if (node.id === id) return node;
-            const found = findNode(node.children, id);
-            if (found) return found;
-        }
-        return null;
-    };
+    const findNode = Bookie.findNode;
 
     const getCurrentItems = () => {
         if (currentView === 'folders') {
@@ -265,6 +200,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const getColumnCount = () => Math.max(1, Math.floor((bookmarksGrid.clientWidth - gap) / (cardWidth + gap)));
 
     let teardownVirtualizer = null;
+    let builtColumns = 0; // column count the current virtualizer was built for
 
     const updateVirtualizer = () => {
         // Release the previous virtualizer's scroll and resize listeners before making a new one.
@@ -281,6 +217,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const columnCount = getColumnCount();
+        builtColumns = columnCount;
         const rowCount = Math.ceil(currentBookmarks.length / columnCount);
 
         virtualizer = new VirtualCore.Virtualizer({
@@ -359,8 +296,6 @@ document.addEventListener('DOMContentLoaded', () => {
         sortBookmarks(currentSort);
         renderStatus();
     };
-
-    const STAR_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg>';
 
     const createStar = (item) => {
         const star = document.createElement('button');
@@ -497,63 +432,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ---------- Favorites ----------
-    const FOLDER_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h3.6l2.2 2.2h7.2A2.5 2.5 0 0 1 21 8.7v8.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>';
-
-    const isFolderPin = (fav) => !!fav && fav.kind === 'folder';
-
-    // A folder's path starts with its top-level folder's ID (Bookmarks bar, Other bookmarks and
-    // Mobile bookmarks have the same IDs everywhere), then the folder titles down to it.
-    const folderPath = (id) => {
-        const walk = (nodes, trail) => {
-            for (const node of nodes || []) {
-                if (node.url) continue;
-                let next = trail;
-                if (node.id !== '0') next = trail.length === 0 ? [node.id] : [...trail, node.title || ''];
-                if (node.id === id) return next.length ? next : null;
-                const found = walk(node.children, next);
-                if (found) return found;
-            }
-            return null;
-        };
-        return walk(bookmarkCache, []);
-    };
-
-    const findFolderByPath = (path) => {
-        if (!Array.isArray(path) || path.length === 0 || !bookmarkCache) return null;
-        const root = bookmarkCache[0];
-        let node = ((root && root.children) || []).find(n => !n.url && n.id === path[0]);
-        for (const title of path.slice(1)) {
-            if (!node) return null;
-            node = (node.children || []).find(n => !n.url && n.title === title);
-        }
-        return node || null;
-    };
-
-    // Folder IDs differ between computers, so only the computer that pinned a folder trusts the
-    // stored ID (which survives renames and moves). Other computers find the folder by its path.
-    const resolveFolderPin = (fav) => {
-        if (!bookmarkCache) return null;
-        if (fav.origin && fav.origin === installId) {
-            const node = findNode(bookmarkCache, fav.id);
-            return node && !node.url ? node : null;
-        }
-        return findFolderByPath(fav.path);
-    };
-
-    const sameFolderPin = (a, b) => isFolderPin(a) && isFolderPin(b)
-        && a.id === b.id && a.origin === b.origin && JSON.stringify(a.path) === JSON.stringify(b.path);
-
-    // item is a bookmark node, a folder node, or a stored folder pin.
-    const pinIndex = (item) => {
-        if (item.url) return favorites.findIndex(f => !isFolderPin(f) && f.url === item.url);
-        if (isFolderPin(item)) return favorites.findIndex(f => sameFolderPin(f, item));
-        return favorites.findIndex(f => isFolderPin(f) && (resolveFolderPin(f) || {}).id === item.id);
-    };
+    // Pin helpers bound to this page's bookmark tree and install ID (see shared.js).
+    const folderPath = (id) => Bookie.folderPath(bookmarkCache, id);
+    const resolveFolderPin = (fav) => Bookie.resolveFolderPin(fav, bookmarkCache, installId);
+    const pinIndex = (item) => Bookie.pinIndex(favorites, item, bookmarkCache, installId);
     const isFavorite = (item) => pinIndex(item) >= 0;
-
-    // chrome.storage.sync allows 8 KB per item, so cap what one pin can take.
-    const MAX_PIN_URL = 500;
-    const MAX_PIN_TITLE = 80;
 
     const saveFavorites = (previous, failMessage) => {
         chrome.storage.sync.set({ favorites }).catch(() => {
@@ -575,20 +458,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 showToast(`You can pin up to ${MAX_FAVORITES} favorites. Unpin one first.`);
                 return;
             }
-            let entry;
-            if (item.url) {
-                if (item.url.length > MAX_PIN_URL) {
-                    showToast('That link is too long to pin');
-                    return;
-                }
-                entry = { url: item.url, title: (item.title || '').slice(0, MAX_PIN_TITLE) };
-            } else {
-                const path = folderPath(item.id);
-                if (!path || !installId || JSON.stringify(path).length > MAX_PIN_URL) {
-                    showToast("That folder can't be pinned");
-                    return;
-                }
-                entry = { kind: 'folder', id: item.id, origin: installId, path, title: (item.title || '').slice(0, MAX_PIN_TITLE) };
+            const { entry, error } = Bookie.makePin(item, bookmarkCache, installId);
+            if (error) {
+                showToast(error);
+                return;
             }
             favorites = [...favorites, entry];
             showToast(`Pinned ${item.title}`);
@@ -702,11 +575,7 @@ document.addEventListener('DOMContentLoaded', () => {
         renderFavorites();
     });
 
-    // Pins in display order. A folder pin that this computer can't find (deleted elsewhere, or not
-    // synced here yet) is hidden but kept, so it isn't lost for the computers that have it.
-    const visibleFavorites = () => favorites
-        .map((fav, index) => ({ fav, index, folder: isFolderPin(fav) ? resolveFolderPin(fav) : null }))
-        .filter(e => !isFolderPin(e.fav) || e.folder || !bookmarkCache);
+    const visibleFavorites = () => Bookie.visibleFavorites(favorites, bookmarkCache, installId);
 
     // On the computer that pinned a folder: follow renames and moves, and drop the pin if the
     // folder was deleted. Other computers never write, so two computers can't fight over a pin.
@@ -780,15 +649,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // ---------- Password manager ----------
-    const isAllowedVaultUrl = (value) => /^(https:\/\/|chrome:\/\/)\S+$/i.test(value.trim());
-
-    const getPasswordManager = () => {
-        if (settings.pm === 'off') return null;
-        if (settings.pm === 'custom') {
-            return { name: 'password manager', url: isAllowedVaultUrl(settings.pmUrl) ? settings.pmUrl.trim() : '' };
-        }
-        return PASSWORD_MANAGERS[settings.pm] || PASSWORD_MANAGERS.gpm;
-    };
+    const isAllowedVaultUrl = Bookie.isAllowedVaultUrl;
+    const getPasswordManager = () => Bookie.getPasswordManager(settings);
 
     const openPasswordManager = () => {
         const pm = getPasswordManager();
@@ -885,12 +747,6 @@ document.addEventListener('DOMContentLoaded', () => {
             chrome.permissions.remove({ permissions: ['topSites'] });
             return;
         }
-        if (isPopup) {
-            // Chrome's permission prompt would close the popup before we could save, so ask from a full tab.
-            topSitesToggle.checked = false;
-            openInNewTab(chrome.runtime.getURL('index.html#settings'));
-            return;
-        }
         // Must run inside the click so Chrome shows its permission prompt.
         chrome.permissions.request({ permissions: ['topSites'] }, (granted) => {
             if (!granted) {
@@ -938,10 +794,17 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // The virtualizer tracks the grid's height itself; only a change in column count needs a rebuild.
+    // Rebuilding inside the observer callback resizes the grid again and makes Chrome log
+    // "ResizeObserver loop completed with undelivered notifications", so defer it a frame.
+    let resizeFrame = 0;
     const resizeObserver = new ResizeObserver(() => {
-        if (virtualizer && currentBookmarks.length > 0) {
-            updateVirtualizer();
-        }
+        cancelAnimationFrame(resizeFrame);
+        resizeFrame = requestAnimationFrame(() => {
+            if (virtualizer && currentBookmarks.length > 0 && getColumnCount() !== builtColumns) {
+                updateVirtualizer();
+            }
+        });
     });
 
     resizeObserver.observe(bookmarksGrid);
@@ -1218,18 +1081,7 @@ document.addEventListener('DOMContentLoaded', () => {
     commandPaletteBackdrop.addEventListener('click', toggleCommandPalette);
 
     // ---------- Start ----------
-    const loadInstallId = () => new Promise((resolve) => {
-        chrome.storage.local.get('installId', (result) => {
-            let id = result && result.installId;
-            if (!id) {
-                id = crypto.randomUUID();
-                chrome.storage.local.set({ installId: id });
-            }
-            resolve(id);
-        });
-    });
-
-    loadInstallId().then((id) => {
+    Bookie.loadInstallId().then((id) => {
         installId = id;
         chrome.storage.sync.get(['selectedTheme', 'settings', 'favorites'], startApp);
     });

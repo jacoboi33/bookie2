@@ -226,6 +226,24 @@ body {
     background: var(--card-border);
 }
 
+.settings-credit {
+    display: block;
+    padding: 6px 10px 8px;
+    font-size: 12px;
+    color: var(--text-color);
+    opacity: 0.65;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.settings-credit:hover,
+.settings-credit:focus-visible {
+    color: var(--accent-color);
+    opacity: 1;
+    outline: none;
+}
+
 .pill-select {
     position: relative;
     display: inline-flex;
@@ -847,12 +865,6 @@ kbd {
 
 .shortcuts-sheet:focus {
     outline: none;
-}
-
-/* Toolbar popup: Chrome sizes the popup from the page, so give it a fixed box (max 800x600). */
-html.popup body {
-    width: 780px;
-    height: 580px;
 }
 
 /* Toast */
