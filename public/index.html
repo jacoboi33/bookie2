@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bookie v2</title>
+    <link rel="stylesheet" href="icons.css">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,9 +12,14 @@
         <div class="topbar">
             <div class="brand">
                 <svg class="brand-mark" viewBox="0 0 128 128" aria-hidden="true">
-                    <rect width="128" height="128" rx="30" fill="var(--accent-color)"/>
-                    <path d="M40 24h48a6 6 0 0 1 6 6v76l-30-20-30 20V30a6 6 0 0 1 6-6z" fill="var(--brand-ribbon)"/>
-                    <circle cx="64" cy="52" r="10" fill="var(--accent-color)"/>
+                    <defs>
+                        <linearGradient id="brand-grad" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#7aa2f7"/><stop offset="0.55" stop-color="#bb9af7"/><stop offset="1" stop-color="#f7768e"/></linearGradient>
+                        <filter id="brand-glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
+                    </defs>
+                    <rect width="128" height="128" rx="30" fill="#16161e"/>
+                    <rect x="0.5" y="0.5" width="127" height="127" rx="29.5" fill="none" stroke="#ffffff" stroke-opacity="0.08"/>
+                    <path filter="url(#brand-glow)" opacity="0.55" d="M38 20h52a8 8 0 0 1 8 8v82l-34-24-34 24V28a8 8 0 0 1 8-8z" fill="url(#brand-grad)"/>
+                    <path d="M38 20h52a8 8 0 0 1 8 8v82l-34-24-34 24V28a8 8 0 0 1 8-8z" fill="url(#brand-grad)"/>
                 </svg>
                 <span>Bookie</span>
             </div>
@@ -57,6 +63,25 @@
                                 </select>
                             </span>
                         </label>
+                        <label class="settings-row" for="setting-layout">
+                            <span>Layout</span>
+                            <span class="pill-select">
+                                <select id="setting-layout">
+                                    <option value="cards">Cards</option>
+                                    <option value="compact">Compact</option>
+                                </select>
+                            </span>
+                        </label>
+                        <label class="settings-row" for="setting-sort">
+                            <span>Sort</span>
+                            <span class="pill-select">
+                                <select id="setting-sort">
+                                    <option value="most-recent">Most recent</option>
+                                    <option value="a-z">A–Z</option>
+                                    <option value="z-a">Z–A</option>
+                                </select>
+                            </span>
+                        </label>
                         <div class="settings-line"></div>
                         <div class="settings-group">Password button</div>
                         <label class="settings-row" for="setting-pm">
@@ -87,6 +112,12 @@
                             <input id="setting-topsites" class="switch" type="checkbox">
                         </label>
                         <div class="settings-line"></div>
+                        <div class="settings-group">Side panel</div>
+                        <label class="settings-row" for="setting-quickadd">
+                            <span>Save this page bar<small>One-click save for the page you're viewing</small></span>
+                            <input id="setting-quickadd" class="switch" type="checkbox">
+                        </label>
+                        <div class="settings-line"></div>
                         <a class="settings-credit" href="https://carbonstudios.dev/?utm_source=bookie&amp;utm_medium=extension" target="_blank" rel="noopener">Made by <b>Carbon Studios</b> <span aria-hidden="true">↗</span></a>
                     </div>
                 </div>
@@ -98,18 +129,25 @@
                 <input type="text" id="search-input" placeholder="Type a title or URL..." autocomplete="off" autofocus>
                 <span class="search-shortcut">/</span>
             </div>
-            <div class="view-bar">
-                <div class="view-chips" role="tablist" aria-label="Bookmark view">
-                    <button class="view-chip active" type="button" role="tab" data-view="bookmarks" aria-selected="true">Bookmarks</button>
-                    <button class="view-chip" type="button" role="tab" data-view="folders" aria-selected="false">Folders</button>
+            <div class="tool-row">
+                <div class="view-chips layout-chips tool-left" role="tablist" aria-label="Show bookmarks or folders">
+                    <button class="view-chip icon-chip active" type="button" role="tab" data-view="bookmarks" aria-selected="true" aria-label="Bookmarks" data-hint="All bookmarks">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v15.5L12 16l-6.5 4.5V5A1.5 1.5 0 0 1 7 3.5z"/></svg>
+                    </button>
+                    <button class="view-chip icon-chip" type="button" role="tab" data-view="folders" aria-selected="false" aria-label="Folders" data-hint="Browse folders">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7A2 2 0 0 1 5.5 5h3.7l2 2.2h7.3a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>
+                    </button>
                 </div>
-                <div class="view-chips sort-chips" role="group" aria-label="Sort bookmarks">
-                    <button class="view-chip active" type="button" data-sort="most-recent" aria-pressed="true">Recent</button>
-                    <button class="view-chip" type="button" data-sort="a-z" aria-pressed="false">A–Z</button>
-                    <button class="view-chip" type="button" data-sort="z-a" aria-pressed="false">Z–A</button>
+                <div id="breadcrumb" class="tool-mid"></div>
+                <div class="view-chips layout-chips tool-right" role="group" aria-label="Layout">
+                    <button class="view-chip icon-chip active" type="button" data-layout="cards" aria-pressed="true" aria-label="Cards" data-hint="Cards">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>
+                    </button>
+                    <button class="view-chip icon-chip" type="button" data-layout="compact" aria-pressed="false" aria-label="Compact" data-hint="Compact">
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="5" height="5" rx="1.5"/><rect x="9.5" y="3" width="5" height="5" rx="1.5"/><rect x="16" y="3" width="5" height="5" rx="1.5"/><rect x="3" y="9.5" width="5" height="5" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.5"/><rect x="16" y="9.5" width="5" height="5" rx="1.5"/><rect x="3" y="16" width="5" height="5" rx="1.5"/><rect x="9.5" y="16" width="5" height="5" rx="1.5"/><rect x="16" y="16" width="5" height="5" rx="1.5"/></svg>
+                    </button>
                 </div>
             </div>
-            <div id="breadcrumb"></div>
         </div>
     </header>
     <section id="favorites-section" class="pin-section" aria-labelledby="favorites-heading" hidden>

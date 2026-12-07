@@ -1,0 +1,126 @@
+/* Site icons shared by the new tab page and the side panel (see createSiteIcon in shared.js).
+   Each context sets --size (the plate) and --img (the icon on it). */
+:root {
+    --plate: rgba(255, 255, 255, 0.07);
+    --plate-ring: rgba(255, 255, 255, 0.07);
+    --plate-shadow: none;
+    --plate-flip: #eef0f6; /* behind dark icons in dark mode */
+    --fp-blank: rgba(255, 255, 255, 0.05);
+}
+
+html[data-mode="light"] {
+    --plate: #ffffff;
+    --plate-ring: rgba(31, 35, 64, 0.07);
+    --plate-shadow: 0 1px 2px rgba(31, 35, 64, 0.08), 0 3px 10px rgba(31, 35, 64, 0.06);
+    --plate-flip: #2b2d3a; /* behind white icons in light mode */
+    --fp-blank: rgba(31, 35, 64, 0.05);
+}
+
+@media (prefers-color-scheme: light) {
+    html:not([data-mode]) {
+        --plate: #ffffff;
+        --plate-ring: rgba(31, 35, 64, 0.07);
+        --plate-shadow: 0 1px 2px rgba(31, 35, 64, 0.08), 0 3px 10px rgba(31, 35, 64, 0.06);
+        --plate-flip: #2b2d3a;
+        --fp-blank: rgba(31, 35, 64, 0.05);
+    }
+}
+
+.site-icon {
+    --size: 32px;
+    --img: 20px;
+    flex: 0 0 auto;
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    border-radius: calc(var(--size) * 0.28);
+    background: var(--plate);
+    box-shadow: inset 0 0 0 1px var(--plate-ring), var(--plate-shadow);
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.site-icon > img {
+    display: block;
+    width: var(--img);
+    height: var(--img);
+    margin: 0;
+    border-radius: calc(var(--img) * 0.18);
+    transition: opacity 0.15s ease;
+}
+
+.site-icon > img.pending {
+    opacity: 0;
+}
+
+/* A dark glyph gets a light plate on dark themes; a white glyph gets a dark plate on light ones. */
+html:not([data-mode="light"]) .site-icon[data-tone="dark"],
+html[data-mode="light"] .site-icon[data-tone="light"] {
+    background: var(--plate-flip);
+}
+
+/* No icon from Chrome: a colored tile with the site's first letter. */
+.site-icon.letter {
+    color: #ffffff;
+    font: 800 calc(var(--size) * 0.46) / 1 system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--tile) 90%, #ffffff), var(--tile) 55%, color-mix(in srgb, var(--tile) 80%, #000000));
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), var(--plate-shadow);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.18);
+    user-select: none;
+}
+
+/* Folder: a 2×2 grid of the sites inside it. */
+.site-icon.folder-preview {
+    --size-outer: var(--size);
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: calc(var(--size) * 0.07);
+    padding: calc(var(--size) * 0.14);
+    place-items: stretch;
+}
+
+.folder-preview > .site-icon {
+    --size: 100%;
+    width: 100%;
+    height: 100%;
+    border-radius: 28%;
+    box-shadow: none;
+}
+
+.folder-preview > .site-icon:not(.letter) {
+    background: transparent;
+}
+
+.folder-preview > .site-icon > img {
+    width: 100%;
+    height: 100%;
+}
+
+.folder-preview > .site-icon.letter {
+    font-size: calc(var(--size-outer, 56px) * 0.2);
+}
+
+html:not([data-mode="light"]) .folder-preview > .site-icon[data-tone="dark"],
+html[data-mode="light"] .folder-preview > .site-icon[data-tone="light"] {
+    background: var(--plate-flip);
+}
+
+.fp-blank {
+    border-radius: 28%;
+    background: var(--fp-blank);
+}
+
+.site-icon.folder-preview.folder-empty {
+    grid-template-columns: none;
+    grid-template-rows: none;
+    place-items: center;
+    padding: 0;
+}
+
+.site-icon.folder-empty svg {
+    width: var(--img);
+    height: var(--img);
+    color: var(--accent-color);
+}

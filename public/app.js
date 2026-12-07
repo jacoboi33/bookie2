@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchInput = document.getElementById('search-input');
     const breadcrumb = document.getElementById('breadcrumb');
     const viewChips = document.querySelectorAll('.view-chip[data-view]');
-    const sortChips = document.querySelectorAll('.view-chip[data-sort]');
+    const layoutChips = document.querySelectorAll('.view-chip[data-layout]');
 
     const passwordButton = document.getElementById('password-button');
     const modeButton = document.getElementById('mode-button');
@@ -20,6 +20,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const pmUrlError = document.getElementById('setting-pm-url-error');
     const favoritesToggle = document.getElementById('setting-favorites');
     const topSitesToggle = document.getElementById('setting-topsites');
+    const layoutSelect = document.getElementById('setting-layout');
+    const sortSelect = document.getElementById('setting-sort');
+    const quickAddToggle = document.getElementById('setting-quickadd');
 
     const favoritesSection = document.getElementById('favorites-section');
     const favoritesRow = document.getElementById('favorites-row');
@@ -32,17 +35,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let currentBookmarks = [];
     let bookmarkCache = [];
-    let currentSort = 'most-recent'; // Default to most recent
+    const SORTS = ['most-recent', 'a-z', 'z-a'];
+    let currentSort = 'most-recent'; // follows settings.sort
     let currentView = 'bookmarks';
     let selectedFolder = null;
     let virtualizer;
     let focusIndex = -1; // keyboard-focused card in currentBookmarks
 
-    const cardWidth = 200;
-    const cardHeight = 150;
-    const gap = 20;
+    // Cell sizes for the two layouts. Compact is a denser grid of big icons, like a phone's home screen.
+    const LAYOUTS = {
+        cards: { width: 200, height: 150, gap: 20 },
+        compact: { width: 112, height: 118, gap: 8 },
+    };
+    const dims = () => LAYOUTS[settings.layout] || LAYOUTS.cards;
 
-    const { MAX_FAVORITES, MAX_PIN_URL, MAX_PIN_TITLE, DEFAULT_SETTINGS, STAR_SVG, FOLDER_SVG, createFavicon, applyTheme, isFolderPin } = Bookie;
+    const { MAX_FAVORITES, MAX_PIN_URL, MAX_PIN_TITLE, DEFAULT_SETTINGS, STAR_SVG, FOLDER_SVG, createSiteIcon, createFolderPreview, applyTheme, isFolderPin } = Bookie;
     let settings = { ...DEFAULT_SETTINGS };
     // Bookmarks: { url, title }, stored by URL because bookmark IDs differ per computer.
     // Folders: { kind: 'folder', id, origin, path, title }, see resolveFolderPin.
@@ -172,10 +179,40 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const scope = selectedFolder ? ` in ${selectedFolder.title}` : '';
+        if (selectedFolder) {
+            renderFolderCrumb();
+            return;
+        }
         breadcrumb.textContent = currentBookmarks.length
-            ? `${currentBookmarks.length} bookmarks${scope} sorted by ${sortLabel(currentSort)}`
-            : `No bookmarks${scope} found`;
+            ? `${currentBookmarks.length} bookmarks sorted by ${sortLabel(currentSort)}`
+            : 'No bookmarks found';
+    };
+
+    // Inside a folder: "‹ Folders / Dev · 4 bookmarks". The button goes back to the folder list.
+    const BACK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+    const renderFolderCrumb = () => {
+        const wrap = document.createElement('span');
+        wrap.className = 'crumb';
+        const back = document.createElement('button');
+        back.type = 'button';
+        back.className = 'crumb-back';
+        back.innerHTML = BACK_SVG;
+        back.append('Folders');
+        back.setAttribute('aria-label', 'Back to all folders');
+        back.addEventListener('click', () => showView('folders'));
+        const sep = document.createElement('span');
+        sep.className = 'crumb-sep';
+        sep.setAttribute('aria-hidden', 'true');
+        sep.textContent = '/';
+        const here = document.createElement('span');
+        here.className = 'crumb-here';
+        here.textContent = selectedFolder.title || 'Untitled folder';
+        const meta = document.createElement('span');
+        meta.className = 'crumb-meta';
+        const n = currentBookmarks.length;
+        meta.textContent = n ? `· ${n} bookmark${n === 1 ? '' : 's'}` : '· empty';
+        wrap.append(back, sep, here, meta);
+        breadcrumb.replaceChildren(wrap);
     };
 
     const sortLabel = (sortType) => {
@@ -209,7 +246,17 @@ document.addEventListener('DOMContentLoaded', () => {
         updateVirtualizer();
     };
 
-    const getColumnCount = () => Math.max(1, Math.floor((bookmarksGrid.clientWidth - gap) / (cardWidth + gap)));
+    // Width the cards can use: the grid's inner width, without its side padding.
+    const gridInnerWidth = () => {
+        const style = getComputedStyle(bookmarksGrid);
+        return bookmarksGrid.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    };
+
+    const getColumnCount = () => {
+        const { width, gap } = dims();
+        // n cards need n widths plus n - 1 gaps.
+        return Math.max(1, Math.floor((gridInnerWidth() + gap) / (width + gap)));
+    };
 
     let teardownVirtualizer = null;
     let builtColumns = 0; // column count the current virtualizer was built for
@@ -231,6 +278,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const columnCount = getColumnCount();
         builtColumns = columnCount;
         const rowCount = Math.ceil(currentBookmarks.length / columnCount);
+        const { height: cardHeight, gap } = dims();
 
         virtualizer = new VirtualCore.Virtualizer({
             count: rowCount,
@@ -264,10 +312,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const virtualItems = virtualizer.getVirtualItems();
 
         const columnCount = getColumnCount();
+        const { width: cardWidth, height: cardHeight, gap } = dims();
 
         // Calculate offset to center the grid
         const totalGridWidth = columnCount * cardWidth + (columnCount - 1) * gap;
-        const leftOffset = Math.max(0, (bookmarksGrid.clientWidth - totalGridWidth) / 2);
+        const leftOffset = Math.max(0, (gridInnerWidth() - totalGridWidth) / 2);
 
         for (const virtualRow of virtualItems) {
             for (let i = 0; i < columnCount; i++) {
@@ -327,7 +376,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const createCard = (bookmark) => {
         const card = document.createElement('div');
-        card.className = 'card';
+        card.className = settings.layout === 'compact' ? 'card compact' : 'card';
         card.setAttribute('data-id', bookmark.id);
         card.setAttribute('data-title', bookmark.title);
 
@@ -347,15 +396,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (e.button === 1) e.preventDefault();
             });
 
-            card.appendChild(createFavicon(bookmark.url));
+            card.title = bookmark.url;
+            card.appendChild(createSiteIcon(bookmark.url, { size: 64, title: bookmark.title }));
             card.appendChild(createStar(bookmark));
         } else {
             card.classList.add('folder-card');
             card.addEventListener('click', () => openFolder(bookmark));
 
-            const folderIcon = document.createElement('div');
-            folderIcon.className = 'folder-icon';
-            card.appendChild(folderIcon);
+            card.appendChild(createFolderPreview(bookmark));
             card.appendChild(createStar(bookmark));
         }
 
@@ -411,42 +459,73 @@ document.addEventListener('DOMContentLoaded', () => {
         searchBookmarks(e.target.value);
     });
 
-    // ---------- Quick sort chips ----------
-    const updateSortChips = () => {
-        sortChips.forEach(chip => {
-            const isActive = chip.dataset.sort === currentSort;
+    // ---------- Sort (a setting, default most recent) ----------
+    const applySort = () => {
+        const sort = SORTS.includes(settings.sort) ? settings.sort : 'most-recent';
+        if (sort === currentSort) return;
+        sortBookmarks(sort);
+        if (searchInput.value.trim() === '') renderStatus();
+    };
+
+    const setSort = (sort) => {
+        if (!SORTS.includes(sort)) return;
+        settings = { ...settings, sort };
+        saveSettings();
+        renderSettingsControls();
+        applySort();
+    };
+
+    // ---------- Layout (cards or compact) ----------
+    const updateLayoutChips = () => {
+        layoutChips.forEach(chip => {
+            const isActive = chip.dataset.layout === settings.layout;
             chip.classList.toggle('active', isActive);
             chip.setAttribute('aria-pressed', String(isActive));
         });
+        document.body.dataset.layout = settings.layout;
     };
 
-    sortChips.forEach(chip => {
-        chip.addEventListener('click', () => {
-            sortBookmarks(chip.dataset.sort);
-            updateSortChips();
-            if (searchInput.value.trim() === '') {
-                renderStatus();
-            }
-        });
-    });
+    const setLayout = (layout) => {
+        if (!LAYOUTS[layout] || layout === settings.layout) return;
+        settings = { ...settings, layout };
+        saveSettings();
+        renderSettingsControls();
+        updateLayoutChips();
+        updateVirtualizer();
+    };
+
+    layoutChips.forEach(chip => chip.addEventListener('click', () => setLayout(chip.dataset.layout)));
 
     const updateViewChips = () => {
+        // Inside a folder you came from the Folders list, so Folders stays lit.
+        const shown = selectedFolder ? 'folders' : currentView;
         viewChips.forEach(chip => {
-            const isActive = chip.dataset.view === currentView;
+            const isActive = chip.dataset.view === shown;
             chip.classList.toggle('active', isActive);
             chip.setAttribute('aria-selected', String(isActive));
         });
     };
 
-    viewChips.forEach(chip => {
-        chip.addEventListener('click', () => {
-            currentView = chip.dataset.view;
-            selectedFolder = null;
-            searchInput.value = '';
-            updateViewChips();
-            loadBookmarks();
-        });
+    const showView = (view) => {
+        currentView = view;
+        selectedFolder = null;
+        searchInput.value = '';
+        updateViewChips();
+        loadBookmarks();
+    };
+
+    viewChips.forEach(chip => chip.addEventListener('click', () => showView(chip.dataset.view)));
+
+    // Hover hints: hide once a button is pressed, until the mouse leaves it.
+    document.querySelectorAll('.view-chip[data-hint]').forEach(chip => {
+        chip.addEventListener('pointerdown', () => chip.classList.add('hint-off'));
+        chip.addEventListener('pointerleave', () => chip.classList.remove('hint-off'));
+        chip.addEventListener('blur', () => chip.classList.remove('hint-off'));
     });
+    // Typing or pressing a key hides any hint that is showing.
+    document.addEventListener('keydown', () => {
+        document.querySelectorAll('.view-chip[data-hint]:hover').forEach(chip => chip.classList.add('hint-off'));
+    }, true);
 
     // ---------- Favorites ----------
     // Pin helpers bound to this page's bookmark tree and install ID (see shared.js).
@@ -535,7 +614,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 e.preventDefault();
                 openFromClick(e, item.url);
             });
-            link.appendChild(createFavicon(item.url, 32));
+            link.appendChild(createSiteIcon(item.url, { size: 32, title: item.title }));
         }
         link.draggable = false;
         const label = document.createElement('span');
@@ -720,6 +799,9 @@ document.addEventListener('DOMContentLoaded', () => {
         pmUrlError.hidden = true;
         favoritesToggle.checked = settings.showFavorites;
         topSitesToggle.checked = settings.showTopSites && !!chrome.topSites;
+        layoutSelect.value = LAYOUTS[settings.layout] ? settings.layout : 'cards';
+        sortSelect.value = SORTS.includes(settings.sort) ? settings.sort : 'most-recent';
+        quickAddToggle.checked = settings.quickAdd !== false;
     };
 
     const isSettingsOpen = () => !settingsPanel.hidden;
@@ -773,6 +855,16 @@ document.addEventListener('DOMContentLoaded', () => {
         renderFavorites();
     });
 
+    layoutSelect.addEventListener('change', () => setLayout(layoutSelect.value));
+    sortSelect.addEventListener('change', () => setSort(sortSelect.value));
+
+    // Turning the side panel's "Save this page" bar off also gives back its tab permission.
+    quickAddToggle.addEventListener('change', () => {
+        settings = { ...settings, quickAdd: quickAddToggle.checked };
+        saveSettings();
+        if (!quickAddToggle.checked) chrome.permissions.remove({ permissions: ['tabs'] }).catch(() => {});
+    });
+
     topSitesToggle.addEventListener('change', () => {
         if (!topSitesToggle.checked) {
             settings = { ...settings, showTopSites: false };
@@ -814,7 +906,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 : null;
             // Our own saves echo back here too; re-rendering then would wipe what the user is typing.
             if (incoming && JSON.stringify(incoming) !== JSON.stringify(settings)) {
+                const layoutChanged = incoming.layout !== settings.layout;
                 settings = incoming;
+                updateLayoutChips();
+                if (layoutChanged) updateVirtualizer();
+                applySort();
                 Bookie.setAppearance(settings.appearance);
                 renderSettingsControls();
                 renderPasswordButton();
@@ -927,6 +1023,11 @@ document.addEventListener('DOMContentLoaded', () => {
         commands.push({ type: 'command', title: 'Settings', keywords: 'preferences options', action: openSettings });
         commands.push({ type: 'command', title: 'Light mode', keywords: 'appearance theme day bright', action: () => setAppearance('light') });
         commands.push({ type: 'command', title: 'Dark mode', keywords: 'appearance theme night', action: () => setAppearance('dark') });
+        commands.push({ type: 'command', title: 'Layout: Cards', keywords: 'view grid big', action: () => setLayout('cards') });
+        commands.push({ type: 'command', title: 'Sort: Most recent', keywords: 'order newest date', action: () => setSort('most-recent') });
+        commands.push({ type: 'command', title: 'Sort: A–Z', keywords: 'order alphabetical name', action: () => setSort('a-z') });
+        commands.push({ type: 'command', title: 'Sort: Z–A', keywords: 'order alphabetical name reverse', action: () => setSort('z-a') });
+        commands.push({ type: 'command', title: 'Layout: Compact', keywords: 'view grid icons launcher dense small', action: () => setLayout('compact') });
         commands.push({ type: 'command', title: 'Match system appearance', keywords: 'light dark auto mode', action: () => setAppearance('system') });
         Object.entries(themes).forEach(([key, theme]) => {
             commands.push({ type: 'command', title: `Theme: ${theme.name}`, keywords: 'switch theme', action: () => setTheme(key) });
@@ -1137,7 +1238,8 @@ document.addEventListener('DOMContentLoaded', () => {
         renderPasswordButton();
         renderFavorites();
         renderTopSites();
-        updateSortChips();
+        currentSort = SORTS.includes(settings.sort) ? settings.sort : 'most-recent';
+        updateLayoutChips();
         loadBookmarks();
         if (window.location.hash === '#settings') openSettings();
     }

@@ -17,6 +17,9 @@ const Bookie = (() => {
         showFavorites: true,
         showTopSites: false,
         appearance: 'system', // 'system', 'light' or 'dark'
+        layout: 'cards', // new tab grid: 'cards' or 'compact'
+        sort: 'most-recent', // new tab order: 'most-recent', 'a-z' or 'z-a'
+        quickAdd: true, // side panel "Save this page" bar
     };
 
     const STAR_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg>';
@@ -34,6 +37,147 @@ const Bookie = (() => {
         return url.toString();
     };
 
+    // ---------- Site icons: plates, letter tiles and folder previews ----------
+    // Every icon sits on a rounded plate. Bookie looks at each icon once (a 16×16 copy drawn
+    // on a canvas, all on this computer) to decide two things:
+    //  - Chrome has no icon for the site and sent its default globe: show a colored letter tile.
+    //  - The icon is mostly dark (or mostly white) on a transparent background: flip the plate
+    //    so it stays visible on dark (or light) themes.
+    const PROBE_URL = 'https://bookie-icon-probe.invalid/'; // never visited, so Chrome returns its default icon
+    const TILE_COLORS = ['#c9323a', '#b5267f', '#8346b8', '#5550cc', '#2160d6', '#0f7699', '#0c7f73', '#2b7f45', '#b3500b', '#7f6247'];
+    const iconInfo = new Map(); // favicon URL -> { missing, tone }
+    const references = new Map(); // size -> Promise of the default icon's signature
+    let probeCtx = null;
+
+    const loadImage = (src) => new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+    });
+
+    const inspect = (img) => {
+        if (!probeCtx) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 16;
+            canvas.height = 16;
+            probeCtx = canvas.getContext('2d', { willReadFrequently: true });
+        }
+        probeCtx.clearRect(0, 0, 16, 16);
+        probeCtx.drawImage(img, 0, 0, 16, 16);
+        let data;
+        try {
+            data = probeCtx.getImageData(0, 0, 16, 16).data;
+        } catch (e) {
+            return null;
+        }
+        let signature = '';
+        let lum = 0;
+        let weight = 0;
+        let solid = 0;
+        for (let i = 0; i < data.length; i += 4) {
+            const a = data[i + 3] / 255;
+            signature += (data[i] >> 4).toString(16) + (data[i + 1] >> 4).toString(16) + (data[i + 2] >> 4).toString(16) + (data[i + 3] >> 4).toString(16);
+            if (a > 0.5) solid++;
+            const lin = (c) => {
+                const v = c / 255;
+                return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+            };
+            lum += a * (0.2126 * lin(data[i]) + 0.7152 * lin(data[i + 1]) + 0.0722 * lin(data[i + 2]));
+            weight += a;
+        }
+        return { signature, lum: weight ? lum / weight : 0.5, coverage: solid / 256 };
+    };
+
+    const referenceFor = (size) => {
+        if (!references.has(size)) {
+            references.set(size, loadImage(faviconUrl(PROBE_URL, size)).then(img => (img ? (inspect(img) || {}).signature || null : null)));
+        }
+        return references.get(size);
+    };
+
+    // A dark glyph on a transparent background disappears on a dark theme, and a white one on a
+    // light theme. Opaque square icons carry their own background, so they keep the normal plate.
+    const toneOf = (look) => {
+        if (look.coverage > 0.9) return '';
+        if (look.lum < 0.08) return 'dark';
+        if (look.lum > 0.75) return 'light';
+        return '';
+    };
+
+    const hostOf = (url) => {
+        try {
+            return new URL(url).hostname.replace(/^www\./, '');
+        } catch (e) {
+            return '';
+        }
+    };
+
+    const letterOf = (title, url) => {
+        const match = `${title || ''} ${hostOf(url)}`.match(/[\p{L}\p{N}]/u);
+        return match ? match[0].toLocaleUpperCase() : '•';
+    };
+
+    const tileColor = (key) => {
+        let hash = 0;
+        for (const ch of key || '') hash = (hash * 31 + ch.codePointAt(0)) >>> 0;
+        return TILE_COLORS[hash % TILE_COLORS.length];
+    };
+
+    const makeLetterTile = (span, title, url) => {
+        span.textContent = letterOf(title, url);
+        span.classList.add('letter');
+        span.removeAttribute('data-tone');
+        span.style.setProperty('--tile', tileColor(hostOf(url) || title));
+        return span;
+    };
+
+    // size is the icon size requested from Chrome; CSS sets the plate and icon size on screen.
+    const createSiteIcon = (pageUrl, { size = 32, title = '' } = {}) => {
+        const span = document.createElement('span');
+        span.className = 'site-icon';
+        span.setAttribute('aria-hidden', 'true');
+        let src;
+        try {
+            src = faviconUrl(pageUrl, size);
+        } catch (e) {
+            return makeLetterTile(span, title, pageUrl);
+        }
+        const known = iconInfo.get(src);
+        if (known && known.missing) return makeLetterTile(span, title, pageUrl);
+
+        const img = document.createElement('img');
+        img.alt = '';
+        img.draggable = false;
+        if (known) {
+            if (known.tone) span.dataset.tone = known.tone;
+        } else {
+            img.classList.add('pending');
+            img.onload = () => {
+                referenceFor(size).then((reference) => {
+                    const look = inspect(img);
+                    const missing = !!look && (look.coverage < 0.03 || (!!reference && look.signature === reference));
+                    const info = { missing, tone: look && !missing ? toneOf(look) : '' };
+                    iconInfo.set(src, info);
+                    if (missing) {
+                        makeLetterTile(span, title, pageUrl);
+                        return;
+                    }
+                    if (info.tone) span.dataset.tone = info.tone;
+                    img.classList.remove('pending');
+                });
+            };
+        }
+        img.onerror = () => {
+            iconInfo.set(src, { missing: true, tone: '' });
+            makeLetterTile(span, title, pageUrl);
+        };
+        img.src = src;
+        span.appendChild(img);
+        return span;
+    };
+
+    // Kept for callers that want a bare <img>.
     const createFavicon = (pageUrl, size = 32) => {
         const img = document.createElement('img');
         img.alt = '';
@@ -47,6 +191,47 @@ const Bookie = (() => {
             img.src = FALLBACK_ICON;
         }
         return img;
+    };
+
+    // The first few bookmarks in a folder: its own links first, then those in its subfolders.
+    const previewLinks = (node, max = 4) => {
+        const out = [];
+        const queue = [node];
+        while (queue.length && out.length < max) {
+            const folder = queue.shift();
+            for (const child of folder.children || []) {
+                if (child.url) {
+                    if (out.length < max) out.push(child);
+                } else {
+                    queue.push(child);
+                }
+            }
+        }
+        return out;
+    };
+
+    // A folder shows a 2×2 grid of the sites inside it, or a folder shape when it has none.
+    const createFolderPreview = (node) => {
+        const span = document.createElement('span');
+        span.className = 'site-icon folder-preview';
+        span.setAttribute('aria-hidden', 'true');
+        const links = previewLinks(node);
+        if (links.length === 0) {
+            span.classList.add('folder-empty');
+            span.innerHTML = FOLDER_SVG;
+            return span;
+        }
+        for (let i = 0; i < 4; i++) {
+            const link = links[i];
+            if (link) {
+                span.appendChild(createSiteIcon(link.url, { size: 32, title: link.title }));
+            } else {
+                const blank = document.createElement('span');
+                blank.className = 'fp-blank';
+                span.appendChild(blank);
+            }
+        }
+        return span;
     };
 
     // ---------- Themes and light/dark mode (themes.js defines the global `themes`) ----------
@@ -217,7 +402,8 @@ const Bookie = (() => {
     return {
         MAX_FAVORITES, MAX_PIN_URL, MAX_PIN_TITLE, PASSWORD_MANAGERS, DEFAULT_SETTINGS,
         STAR_SVG, FOLDER_SVG, FALLBACK_ICON,
-        faviconUrl, createFavicon, applyTheme, setAppearance, currentMode, toggledAppearance, renderModeButton, onModeChange, isAllowedVaultUrl, getPasswordManager, loadInstallId,
+        faviconUrl, createFavicon, createSiteIcon, createFolderPreview, previewLinks, letterOf, tileColor, TILE_COLORS, hostOf,
+        applyTheme, setAppearance, currentMode, toggledAppearance, renderModeButton, onModeChange, isAllowedVaultUrl, getPasswordManager, loadInstallId,
         findNode, isFolderPin, folderPath, findFolderByPath, resolveFolderPin, sameFolderPin,
         pinIndex, makePin, visibleFavorites,
     };

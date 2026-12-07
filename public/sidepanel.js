@@ -10,8 +10,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const emptyEl = document.getElementById('sp-empty');
     const toastEl = document.getElementById('sp-toast');
     const statusEl = document.getElementById('sp-status');
+    const pageBar = document.getElementById('sp-page');
 
-    const { MAX_FAVORITES, DEFAULT_SETTINGS, STAR_SVG, FOLDER_SVG, createFavicon, applyTheme, isFolderPin } = Bookie;
+    const { MAX_FAVORITES, DEFAULT_SETTINGS, STAR_SVG, FOLDER_SVG, createSiteIcon, createFolderPreview, applyTheme, isFolderPin } = Bookie;
+    const PLUS_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+    const TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+    const CLOSE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
     const CHEVRON_SVG = '<svg class="sp-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
     const MAX_RESULTS = 200;
 
@@ -139,7 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
         text.appendChild(title);
 
         if (node.url) {
-            row.appendChild(createFavicon(node.url, 32));
+            row.appendChild(createSiteIcon(node.url, { size: 32, title: node.title }));
             row.title = node.url;
             if (result) {
                 const sub = document.createElement('span');
@@ -238,7 +242,8 @@ document.addEventListener('DOMContentLoaded', () => {
             button.className = 'sp-fav';
             if (isFolderPin(fav)) {
                 const label = (folder && folder.title) || fav.title || 'Folder';
-                button.innerHTML = FOLDER_SVG;
+                if (folder) button.appendChild(createFolderPreview(folder));
+                else button.innerHTML = FOLDER_SVG;
                 button.title = label;
                 button.setAttribute('aria-label', `Show folder ${label}`);
                 button.addEventListener('click', () => {
@@ -247,7 +252,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             } else {
                 const label = fav.title || hostOf(fav.url);
-                button.appendChild(createFavicon(fav.url, 32));
+                button.appendChild(createSiteIcon(fav.url, { size: 64, title: fav.title }));
                 button.title = label;
                 button.setAttribute('aria-label', `Open ${label}`);
                 button.addEventListener('click', (e) => openUrl(fav.url, e.ctrlKey || e.metaKey));
@@ -271,6 +276,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const renderAll = () => {
         linkCounts = new Map();
+        renderPage();
         renderFavorites();
         renderPasswordButton();
         render();
@@ -349,6 +355,267 @@ document.addEventListener('DOMContentLoaded', () => {
             toggleFolder(r.node.id);
         }
     };
+
+    // ---------- Save this page (Quick add) ----------
+    // Seeing the address of the tab you're on needs Chrome's optional "tabs" permission. Bookie
+    // asks for it the first time you use the bar, reads only the active tab of this window, and
+    // never stores or sends it anywhere.
+    const SAVEABLE = /^(https?|file|ftp):/i;
+    let windowId = null;
+    let canSeeTabs = false;
+    let pageTab = null; // { url, title } of the tab this window is showing
+    let pageSaved = []; // bookmarks of that page
+    let lastFolderId = null; // where the last save or move went; new saves go there too
+
+    const allFolders = () => {
+        const out = [];
+        const walk = (nodes, depth) => {
+            for (const node of nodes || []) {
+                if (node.url) continue;
+                out.push({ node, depth });
+                walk(node.children, depth + 1);
+            }
+        };
+        // Every top-level folder, except an empty copy of one that also exists with bookmarks in it
+        // (Chrome keeps both local and Google-account roots) and an empty Mobile bookmarks.
+        const roots = ((tree && tree[0] && tree[0].children) || []).filter(n => !n.url);
+        const used = new Set(roots.filter(n => (n.children || []).length).map(n => n.folderType || n.id));
+        walk(roots.filter(n => (n.children || []).length
+            || (!used.has(n.folderType || n.id) && n.folderType !== 'mobile' && n.id !== '3')), 0);
+        return out;
+    };
+
+    const defaultFolderId = () => {
+        const folders = allFolders();
+        if (lastFolderId && folders.some(f => f.node.id === lastFolderId)) return lastFolderId;
+        const tops = topFolders();
+        const bar = tops.find(n => n.folderType === 'bookmarks-bar') || tops.find(n => n.id === '1') || tops[0];
+        return bar ? bar.id : '1';
+    };
+
+    const folderName = (id) => {
+        const node = Bookie.findNode(tree, id);
+        return (node && node.title) || 'Bookmarks';
+    };
+
+    const rememberFolder = (id) => {
+        lastFolderId = id;
+        chrome.storage.local.set({ quickAddFolder: id });
+    };
+
+    let pageTimer;
+    const refreshPage = () => {
+        clearTimeout(pageTimer);
+        pageTimer = setTimeout(() => {
+            if (!canSeeTabs || windowId === null) {
+                pageTab = null;
+                pageSaved = [];
+                renderPage();
+                return;
+            }
+            chrome.tabs.query({ active: true, windowId })
+                .then(([tab]) => {
+                    pageTab = tab && tab.url ? { url: tab.url, title: tab.title || '' } : null;
+                    return pageTab && SAVEABLE.test(pageTab.url) ? chrome.bookmarks.search({ url: pageTab.url }) : [];
+                })
+                .catch(() => [])
+                .then((found) => {
+                    pageSaved = (found || []).filter(n => n.url);
+                    renderPage();
+                });
+        }, 60);
+    };
+
+    const savePage = () => {
+        if (!pageTab) return;
+        const parentId = defaultFolderId();
+        chrome.bookmarks.create({ parentId, title: pageTab.title || Bookie.hostOf(pageTab.url), url: pageTab.url })
+            .then((node) => {
+                pageSaved = [node];
+                renderPage();
+                showToast(`Saved to ${folderName(parentId)}`);
+                const save = pageBar.querySelector('.sp-folder-select');
+                if (save) save.focus();
+            })
+            .catch(() => showToast("Couldn't save this page"));
+    };
+
+    const askForTabs = () => {
+        // Must run inside the click so Chrome shows its prompt.
+        chrome.permissions.request({ permissions: ['tabs'] })
+            .then((granted) => {
+                if (!granted) {
+                    showToast('Bookie needs that permission to see the page you\'re on');
+                    return;
+                }
+                canSeeTabs = true;
+                refreshPage();
+            })
+            .catch(() => showToast("Chrome didn't allow that"));
+    };
+
+    const hideBar = () => {
+        settings = { ...settings, quickAdd: false };
+        chrome.storage.sync.set({ settings });
+        renderPage();
+        showToast('Hidden. Turn it back on in Bookie settings.');
+    };
+
+    const pageText = (titleText, sub) => {
+        const text = document.createElement('span');
+        text.className = 'sp-text';
+        const title = document.createElement('span');
+        title.className = 'sp-title';
+        title.textContent = titleText;
+        text.appendChild(title);
+        if (sub) {
+            if (typeof sub === 'string') {
+                const s = document.createElement('span');
+                s.className = 'sp-sub';
+                s.textContent = sub;
+                text.appendChild(s);
+            } else {
+                text.appendChild(sub);
+            }
+        }
+        return text;
+    };
+
+    const iconButton = (className, svg, label, onClick) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = className;
+        button.dataset.key = className.split(' ').pop();
+        button.innerHTML = svg;
+        button.title = label;
+        button.setAttribute('aria-label', label);
+        button.addEventListener('click', onClick);
+        return button;
+    };
+
+    const renderPage = () => {
+        const keepFocus = pageBar.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+        pageBar.textContent = '';
+        pageBar.className = 'sp-page';
+        if (settings.quickAdd === false || !tree) {
+            pageBar.hidden = true;
+            return;
+        }
+
+        if (!canSeeTabs) {
+            pageBar.classList.add('sp-page-invite');
+            const invite = document.createElement('button');
+            invite.type = 'button';
+            invite.className = 'sp-page-main';
+            invite.dataset.key = 'invite';
+            const plus = document.createElement('span');
+            plus.className = 'site-icon sp-plus';
+            plus.innerHTML = PLUS_SVG;
+            invite.appendChild(plus);
+            invite.appendChild(pageText('Save the page you\'re on', 'Chrome will ask once to let Bookie see your tabs'));
+            invite.addEventListener('click', askForTabs);
+            pageBar.appendChild(invite);
+            pageBar.appendChild(iconButton('sp-page-btn sp-page-x', CLOSE_SVG, 'Hide this bar', hideBar));
+            pageBar.hidden = false;
+            return;
+        }
+
+        if (!pageTab || !SAVEABLE.test(pageTab.url)) {
+            pageBar.hidden = true;
+            return;
+        }
+
+        const title = pageTab.title || Bookie.hostOf(pageTab.url);
+        pageBar.appendChild(createSiteIcon(pageTab.url, { size: 32, title }));
+        const saved = pageSaved[0];
+
+        if (!saved) {
+            pageBar.appendChild(pageText(title, Bookie.hostOf(pageTab.url)));
+            const save = document.createElement('button');
+            save.type = 'button';
+            save.className = 'sp-save';
+            save.dataset.key = 'save';
+            save.innerHTML = `${PLUS_SVG}<span>Save</span>`;
+            save.title = `Save to ${folderName(defaultFolderId())}`;
+            save.setAttribute('aria-label', `Save this page to ${folderName(defaultFolderId())}`);
+            save.addEventListener('click', savePage);
+            pageBar.appendChild(save);
+        } else {
+            pageBar.classList.add('sp-page-saved');
+            const sub = document.createElement('span');
+            sub.className = 'sp-sub sp-saved-in';
+            const label = document.createElement('label');
+            label.textContent = 'Saved in';
+            const select = document.createElement('select');
+            select.className = 'sp-folder-select';
+            select.id = 'sp-folder-select';
+            select.dataset.key = 'folder';
+            label.htmlFor = select.id;
+            allFolders().forEach(({ node, depth }) => {
+                const option = document.createElement('option');
+                option.value = node.id;
+                option.textContent = `${'\u2002\u2002'.repeat(depth)}${node.title || 'Untitled folder'}`;
+                select.appendChild(option);
+            });
+            select.value = saved.parentId;
+            select.addEventListener('change', () => {
+                const parentId = select.value;
+                chrome.bookmarks.move(saved.id, { parentId })
+                    .then(() => {
+                        saved.parentId = parentId;
+                        rememberFolder(parentId);
+                        showToast(`Moved to ${folderName(parentId)}`);
+                    })
+                    .catch(() => showToast("Couldn't move it there"));
+            });
+            sub.append(label, select);
+            if (pageSaved.length > 1) {
+                const more = document.createElement('span');
+                more.textContent = `+${pageSaved.length - 1}`;
+                more.title = `Also saved in ${pageSaved.slice(1).map(n => folderName(n.parentId)).join(', ')}`;
+                sub.appendChild(more);
+            }
+            pageBar.appendChild(pageText(title, sub));
+
+            const star = iconButton('sp-page-btn sp-page-star', STAR_SVG, '', () => togglePin(saved));
+            const pinned = isPinned(saved);
+            star.classList.toggle('on', pinned);
+            star.setAttribute('aria-pressed', String(pinned));
+            star.title = pinned ? 'Unpin from favorites' : 'Pin to favorites';
+            star.setAttribute('aria-label', star.title);
+            pageBar.appendChild(star);
+            pageBar.appendChild(iconButton('sp-page-btn sp-page-remove', TRASH_SVG, 'Remove this bookmark', () => {
+                const from = saved.parentId;
+                chrome.bookmarks.remove(saved.id)
+                    .then(() => {
+                        pageSaved = pageSaved.filter(n => n.id !== saved.id);
+                        renderPage();
+                        rememberFolder(from);
+                        showToast(`Removed from ${folderName(from)}`);
+                    })
+                    .catch(() => showToast("Couldn't remove it"));
+            }));
+        }
+        pageBar.hidden = false;
+        if (keepFocus) {
+            const again = pageBar.querySelector(`[data-key="${keepFocus}"]`) || pageBar.querySelector('button, select');
+            if (again) again.focus({ preventScroll: true });
+        }
+    };
+
+    chrome.tabs.onActivated.addListener((info) => {
+        if (info.windowId === windowId) refreshPage();
+    });
+    chrome.tabs.onUpdated.addListener((tabId, change, tab) => {
+        if (tab.active && tab.windowId === windowId && (change.url || change.title || change.status === 'complete')) refreshPage();
+    });
+    const checkTabsPermission = () => chrome.permissions.contains({ permissions: ['tabs'] })
+        .then((has) => {
+            canSeeTabs = has;
+            refreshPage();
+        });
+    chrome.permissions.onAdded.addListener(checkTabsPermission);
+    chrome.permissions.onRemoved.addListener(checkTabsPermission);
 
     // ---------- Events ----------
     list.addEventListener('click', (e) => {
@@ -515,6 +782,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 expanded = new Set(bar ? [bar.id] : []);
             }
             renderAll();
+            refreshPage();
         });
     };
     const scheduleReload = () => {
@@ -555,10 +823,15 @@ document.addEventListener('DOMContentLoaded', () => {
             Bookie.setAppearance(settings.appearance);
             applyTheme(themes[stored.selectedTheme] ? stored.selectedTheme : 'tokyo-night');
             favorites = Array.isArray(stored.favorites) ? stored.favorites : [];
-            chrome.storage.local.get('panelExpanded', (local) => {
+            chrome.storage.local.get(['panelExpanded', 'quickAddFolder'], (local) => {
                 if (local && Array.isArray(local.panelExpanded)) expanded = new Set(local.panelExpanded);
+                if (local && local.quickAddFolder) lastFolderId = local.quickAddFolder;
                 renderAll();
-                loadTree();
+                chrome.windows.getCurrent()
+                    .then((win) => { windowId = win.id; })
+                    .catch(() => {})
+                    .then(checkTabsPermission)
+                    .then(loadTree);
             });
         });
     });

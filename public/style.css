@@ -115,7 +115,7 @@ body {
 }
 
 html[data-mode="light"] .brand-mark {
-    filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--accent-color) 30%, transparent));
+    filter: drop-shadow(0 3px 8px rgba(22, 22, 30, 0.18));
 }
 
 .header-controls {
@@ -443,12 +443,40 @@ html[data-mode="light"] .brand-mark {
     pointer-events: none;
 }
 
-.view-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
+/* Under the search box and exactly as wide: Bookmarks / Folders icons on the left,
+   the status line (or the folder back button) centered, Cards / Compact on the right. */
+.tool-row {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
     align-items: center;
-    gap: 10px;
+    gap: 12px;
+    width: min(680px, 100%);
+}
+
+.tool-left {
+    justify-self: start;
+}
+
+.tool-right {
+    justify-self: end;
+}
+
+.tool-row #breadcrumb {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tool-row .crumb {
+    flex-wrap: nowrap;
+}
+
+/* Very narrow windows: drop the count beside the folder name so the row stays on one line. */
+@media (max-width: 520px) {
+    .tool-row .crumb-meta {
+        display: none;
+    }
 }
 
 .view-chips {
@@ -483,8 +511,19 @@ html[data-mode="light"] .brand-mark {
     box-shadow: 0 0 0 2px var(--accent-color);
 }
 
-.sort-chips .view-chip {
-    padding: 8px 13px;
+.layout-chips {
+    gap: 4px;
+}
+
+.view-chip.icon-chip {
+    display: grid;
+    place-items: center;
+    padding: 7px 11px;
+}
+
+.icon-chip svg {
+    width: 17px;
+    height: 17px;
 }
 
 .view-chip.active {
@@ -536,10 +575,77 @@ html[data-mode="light"] .brand-mark {
     box-shadow: var(--shadow-card-hover);
 }
 
-.card img {
-    width: 32px;
-    height: 32px;
-    margin-bottom: 10px;
+.card > .site-icon {
+    --size: 52px;
+    --img: 30px;
+    margin-bottom: 12px;
+    transition: transform 0.25s ease;
+}
+
+.card .title {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* ---------- Compact layout: big icons with short labels, like a phone home screen ---------- */
+.card.compact {
+    justify-content: flex-start;
+    padding: 12px 6px 6px;
+    background: transparent;
+    border-color: transparent;
+    border-radius: 18px;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+.card.compact > .site-icon {
+    --size: 60px;
+    --img: 34px;
+    margin-bottom: 9px;
+    box-shadow: inset 0 0 0 1px var(--plate-ring), var(--shadow-card);
+}
+
+.card.compact > .site-icon.letter {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), var(--shadow-card);
+}
+
+.card.compact .title {
+    -webkit-line-clamp: 2;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.card.compact:hover,
+.card.compact.kb-focus {
+    transform: none;
+    background: var(--card-bg);
+    border-color: var(--card-border);
+    box-shadow: none;
+}
+
+.card.compact.kb-focus {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 1px var(--accent-color);
+}
+
+.card.compact:hover > .site-icon,
+.card.compact.kb-focus > .site-icon {
+    transform: translateY(-3px) scale(1.04);
+}
+
+.card.compact .star-button {
+    top: 2px;
+    right: 2px;
+    width: 24px;
+    height: 24px;
+}
+
+.card.compact .star-button svg {
+    width: 14px;
+    height: 14px;
 }
 
 .card.kb-focus {
@@ -618,27 +724,15 @@ html[data-mode="light"] .brand-mark {
     opacity: 0.8;
 }
 
-.folder-icon {
-    width: 40px;
-    height: 30px;
-    background-color: var(--accent-color);
-    border-radius: 4px;
-    position: relative;
+/* Folder cards: the folder preview is a little larger than a site icon. */
+.card > .folder-preview {
+    --size: 58px;
+    --img: 28px;
     margin-bottom: 10px;
-    opacity: 0.8;
 }
 
-.folder-icon::before {
-    content: '';
-    position: absolute;
-    top: -4px;
-    left: 0;
-    width: 15px;
-    height: 6px;
-    background-color: var(--accent-color);
-    border-top-left-radius: 4px;
-    border-top-right-radius: 4px;
-    opacity: 0.8;
+.card.compact > .folder-preview {
+    --size: 60px;
 }
 
 #command-palette {
@@ -797,11 +891,9 @@ html[data-mode="light"] #command-results li.selected {
     white-space: nowrap;
 }
 
-.pin-pill img {
-    width: 20px;
-    height: 20px;
-    flex: 0 0 auto;
-    border-radius: 5px;
+.pin-pill .site-icon {
+    --size: 24px;
+    --img: 16px;
 }
 
 .pin-pill:hover,
@@ -1000,4 +1092,92 @@ button.pin-link {
     height: 20px;
     flex: 0 0 auto;
     color: var(--accent-color);
+}
+
+/* Hover hints on the search row's buttons. They wait half a second, sit below the button
+   (never over the search box), ignore the mouse, and vanish once the button is clicked. */
+.view-chip[data-hint] {
+    position: relative;
+}
+
+.view-chip[data-hint]::after {
+    content: attr(data-hint);
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 50%;
+    transform: translate(-50%, -3px);
+    padding: 5px 9px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.3;
+    white-space: nowrap;
+    color: #fff;
+    background: var(--tip-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s ease, transform 0.12s ease;
+    z-index: 20;
+}
+
+.view-chip[data-hint]:hover:not(.hint-off)::after,
+.view-chip[data-hint]:focus-visible:not(.hint-off)::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition-delay: 0.5s;
+}
+
+/* Inside a folder: a way back to the folder list */
+.crumb {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.crumb-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px 3px 7px;
+    color: var(--accent-color);
+    background: transparent;
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.crumb-back:hover,
+.crumb-back:focus-visible {
+    background: var(--hover-bg);
+    border-color: var(--accent-color);
+    outline: none;
+}
+
+.crumb-back svg {
+    width: 14px;
+    height: 14px;
+}
+
+.crumb-sep {
+    color: var(--muted-text);
+}
+
+.crumb-here {
+    font-weight: 700;
+}
+
+.crumb-meta {
+    color: var(--muted-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .view-chip[data-hint]::after {
+        transform: translate(-50%, 0);
+    }
 }

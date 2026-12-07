@@ -1,5 +1,12 @@
 Bookie turns your new tab into a clean, searchable grid of your Chrome bookmarks, styled with 12 Omarchy-inspired themes. Now with a side panel, so your bookmarks stay one click away on any page.
 
+NEW IN 2.3: SAVE THIS PAGE, COMPACT LAYOUT, SHARPER ICONS
+• Save this page: the side panel shows the page you're on with a Save button. One click bookmarks it; then pick its folder, pin it or remove it right there. Asks for permission only the first time you use it
+• Compact layout: a denser grid of big icons with short labels, like a phone's home screen. Switch with the layout button under the search box
+• Sharper icons: every site icon sits on a soft plate, dark icons stay visible on dark themes, and sites without an icon get a colored letter tile instead of a gray globe
+• Folder previews: folders show the sites inside them
+• Cleaner search area: bookmark and folder icons on the left under the search box, layout on the right, and a Folders back button in the middle when you're inside a folder
+
 NEW IN 2.2: SIDE PANEL, LIGHT MODE
 • Light and dark mode: Bookie follows your computer's setting, or flip it with the sun/moon button. Every theme has its own light version, from Tokyo Night Day to Rose Pine Dawn and Catppuccin Latte
 • Side panel: click the Bookie toolbar button (or press Alt+Shift+B) to open your bookmarks beside any page
@@ -8,18 +15,18 @@ NEW IN 2.2: SIDE PANEL, LIGHT MODE
 • Your favorites, theme and password button come along, and stay in sync with the new tab page
 • Full keyboard control: / to search, arrow keys to move, Enter to open, F to pin
 
-ALSO NEW IN 2.1
+ALSO IN 2.1
 • Favorites row: star any bookmark or folder to pin it above the grid. Drag pins to reorder them, and press Alt+1 to 9 to open one
 • Password button: one click (or Shift+P) opens your password manager. Google Password Manager by default; 1Password, Bitwarden or your own address in Settings
 • Keyboard navigation: arrow keys move between bookmarks, Enter opens, Ctrl+Enter opens in a background tab, F pins. Press ? for the full list
-• A cleaner header, with quick sorting beside the view switch and everything else in one small Settings panel
+• A cleaner header, with everything else in one small Settings panel
 • Optional "Most visited" row (asks for permission only if you turn it on)
 
 FEATURES
 • Your bookmarks as cards with site icons, front and center on every new tab
 • Instant search by title or URL. Press / to jump to the search box
 • Browse everything at once, or switch to Folders to open one folder at a time
-• Sort by most recent, A–Z or Z–A
+• Sort by most recent, A–Z or Z–A (in Settings; Bookie remembers your choice)
 • Command palette: press Ctrl+K (Cmd+K on Mac) to search, switch themes or open your passwords
 • Fast with thousands of bookmarks, thanks to virtual scrolling
 
@@ -27,7 +34,7 @@ FEATURES
 Tokyo Night, Rose Pine, Catppuccin, Nord, Gruvbox, Dracula, Everforest, Kanagawa, Pulsar, Solarized, Matte Black and Synthwave '84, each in light and dark. Your theme and favorites sync across your Chrome browsers.
 
 PRIVACY
-Bookie has no account, no analytics and no server, and it collects no data. Your bookmarks are read and cached locally in Chrome. Site icons come from Chrome's own icon cache on your computer, so Bookie doesn't contact any website to show them.
+Bookie has no account, no analytics and no server, and it collects no data. Your bookmarks are read and cached locally in Chrome. Site icons come from Chrome's own icon cache on your computer, so Bookie doesn't contact any website to show them. The Save this page bar reads only the address and title of the tab you're on, only while the side panel is open, and never stores or sends them anywhere.
 
 Made by Carbon Studios: https://carbonstudios.dev
 Open source: https://github.com/jacoboi33/bookie2

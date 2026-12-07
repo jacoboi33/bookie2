@@ -74,7 +74,7 @@ Choose from stunning color schemes including:
 - Your choice is automatically saved
 
 ### Sorting Bookmarks
-- Use the **sort dropdown** in the header
+- Open **Settings** (the gear) and pick a **Sort**, or press Ctrl+K and type "sort"
 - Choose Recent, A-Z, or Z-A
 
 ### Command Palette
