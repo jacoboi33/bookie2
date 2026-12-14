@@ -1,6 +1,7 @@
 {
-  "name": "Bookie v2",
-  "version": "2.3.0",
+  "name": "Pinyard – Bookmarks New Tab",
+  "short_name": "Pinyard",
+  "version": "2.3.1",
   "description": "Your bookmarks as a beautiful new tab and side panel: 12 Omarchy themes, instant search, favorites and a password button.",
   "homepage_url": "https://carbonstudios.dev",
   "manifest_version": 3,
@@ -21,7 +22,7 @@
     "service_worker": "background.js"
   },
   "action": {
-    "default_title": "Open Bookie side panel",
+    "default_title": "Open Pinyard side panel",
     "default_icon": {
       "16": "logo-16.png",
       "48": "logo-48.png",
@@ -36,7 +37,7 @@
       "suggested_key": {
         "default": "Alt+Shift+B"
       },
-      "description": "Open the Bookie side panel"
+      "description": "Open the Pinyard side panel"
     }
   },
   "icons": {

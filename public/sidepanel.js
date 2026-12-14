@@ -1,4 +1,4 @@
-// Bookie side panel: favorites strip, search and a collapsible folder tree.
+// Pinyard side panel: favorites strip, search and a collapsible folder tree.
 document.addEventListener('DOMContentLoaded', () => {
     const searchInput = document.getElementById('sp-search');
     const list = document.getElementById('sp-list');
@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const statusEl = document.getElementById('sp-status');
     const pageBar = document.getElementById('sp-page');
 
-    const { MAX_FAVORITES, DEFAULT_SETTINGS, STAR_SVG, FOLDER_SVG, createSiteIcon, createFolderPreview, applyTheme, isFolderPin } = Bookie;
+    const { MAX_FAVORITES, DEFAULT_SETTINGS, STAR_SVG, FOLDER_SVG, createSiteIcon, createFolderPreview, applyTheme, isFolderPin } = Pinyard;
     const PLUS_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
     const TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
     const CLOSE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
@@ -76,7 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return walk(tree, []) || [];
     };
 
-    const isPinned = (node) => Bookie.pinIndex(favorites, node, tree, installId) >= 0;
+    const isPinned = (node) => Pinyard.pinIndex(favorites, node, tree, installId) >= 0;
 
     // ---------- Rows ----------
     const browseRows = () => {
@@ -233,7 +233,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const renderFavorites = () => {
-        const visible = Bookie.visibleFavorites(favorites, tree, installId);
+        const visible = Pinyard.visibleFavorites(favorites, tree, installId);
         favsSection.hidden = !settings.showFavorites || visible.length === 0;
         favsRow.textContent = '';
         visible.forEach(({ fav, folder }) => {
@@ -265,10 +265,10 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const renderPasswordButton = () => {
-        const pm = Bookie.getPasswordManager(settings);
+        const pm = Pinyard.getPasswordManager(settings);
         passwordButton.hidden = !pm;
         if (pm) {
-            const label = pm.url ? `Open ${pm.name}` : 'Set your vault address in Bookie settings';
+            const label = pm.url ? `Open ${pm.name}` : 'Set your vault address in Pinyard settings';
             passwordButton.title = label;
             passwordButton.setAttribute('aria-label', label);
         }
@@ -319,7 +319,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const togglePin = (node) => {
         const previous = favorites;
-        const index = Bookie.pinIndex(favorites, node, tree, installId);
+        const index = Pinyard.pinIndex(favorites, node, tree, installId);
         if (index >= 0) {
             favorites = favorites.filter((_, i) => i !== index);
             showToast(`Unpinned ${node.title}`);
@@ -328,7 +328,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 showToast(`You can pin up to ${MAX_FAVORITES} favorites. Unpin one first.`);
                 return;
             }
-            const { entry, error } = Bookie.makePin(node, tree, installId);
+            const { entry, error } = Pinyard.makePin(node, tree, installId);
             if (error) {
                 showToast(error);
                 return;
@@ -357,7 +357,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // ---------- Save this page (Quick add) ----------
-    // Seeing the address of the tab you're on needs Chrome's optional "tabs" permission. Bookie
+    // Seeing the address of the tab you're on needs Chrome's optional "tabs" permission. Pinyard
     // asks for it the first time you use the bar, reads only the active tab of this window, and
     // never stores or sends it anywhere.
     const SAVEABLE = /^(https?|file|ftp):/i;
@@ -394,7 +394,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const folderName = (id) => {
-        const node = Bookie.findNode(tree, id);
+        const node = Pinyard.findNode(tree, id);
         return (node && node.title) || 'Bookmarks';
     };
 
@@ -429,7 +429,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const savePage = () => {
         if (!pageTab) return;
         const parentId = defaultFolderId();
-        chrome.bookmarks.create({ parentId, title: pageTab.title || Bookie.hostOf(pageTab.url), url: pageTab.url })
+        chrome.bookmarks.create({ parentId, title: pageTab.title || Pinyard.hostOf(pageTab.url), url: pageTab.url })
             .then((node) => {
                 pageSaved = [node];
                 renderPage();
@@ -445,7 +445,7 @@ document.addEventListener('DOMContentLoaded', () => {
         chrome.permissions.request({ permissions: ['tabs'] })
             .then((granted) => {
                 if (!granted) {
-                    showToast('Bookie needs that permission to see the page you\'re on');
+                    showToast('Pinyard needs that permission to see the page you\'re on');
                     return;
                 }
                 canSeeTabs = true;
@@ -458,7 +458,7 @@ document.addEventListener('DOMContentLoaded', () => {
         settings = { ...settings, quickAdd: false };
         chrome.storage.sync.set({ settings });
         renderPage();
-        showToast('Hidden. Turn it back on in Bookie settings.');
+        showToast('Hidden. Turn it back on in Pinyard settings.');
     };
 
     const pageText = (titleText, sub) => {
@@ -512,7 +512,7 @@ document.addEventListener('DOMContentLoaded', () => {
             plus.className = 'site-icon sp-plus';
             plus.innerHTML = PLUS_SVG;
             invite.appendChild(plus);
-            invite.appendChild(pageText('Save the page you\'re on', 'Chrome will ask once to let Bookie see your tabs'));
+            invite.appendChild(pageText('Save the page you\'re on', 'Chrome will ask once to let Pinyard see your tabs'));
             invite.addEventListener('click', askForTabs);
             pageBar.appendChild(invite);
             pageBar.appendChild(iconButton('sp-page-btn sp-page-x', CLOSE_SVG, 'Hide this bar', hideBar));
@@ -525,12 +525,12 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const title = pageTab.title || Bookie.hostOf(pageTab.url);
+        const title = pageTab.title || Pinyard.hostOf(pageTab.url);
         pageBar.appendChild(createSiteIcon(pageTab.url, { size: 32, title }));
         const saved = pageSaved[0];
 
         if (!saved) {
-            pageBar.appendChild(pageText(title, Bookie.hostOf(pageTab.url)));
+            pageBar.appendChild(pageText(title, Pinyard.hostOf(pageTab.url)));
             const save = document.createElement('button');
             save.type = 'button';
             save.className = 'sp-save';
@@ -747,10 +747,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     passwordButton.addEventListener('click', () => {
-        const pm = Bookie.getPasswordManager(settings);
+        const pm = Pinyard.getPasswordManager(settings);
         if (!pm) return;
         if (!pm.url) {
-            showToast('Add your vault address in Bookie settings first');
+            showToast('Add your vault address in Pinyard settings first');
             return;
         }
         openUrl(pm.url);
@@ -758,12 +758,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Light/dark: saved to the shared settings, so the new tab page follows along.
     modeButton.addEventListener('click', () => {
-        const appearance = Bookie.toggledAppearance();
+        const appearance = Pinyard.toggledAppearance();
         settings = { ...settings, appearance };
-        Bookie.setAppearance(appearance);
+        Pinyard.setAppearance(appearance);
         chrome.storage.sync.set({ settings });
     });
-    Bookie.onModeChange(() => Bookie.renderModeButton(modeButton));
+    Pinyard.onModeChange(() => Pinyard.renderModeButton(modeButton));
 
     settingsButton.addEventListener('click', () => {
         openUrl(chrome.runtime.getURL('index.html#settings'));
@@ -805,7 +805,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (changes.settings) {
             settings = { ...DEFAULT_SETTINGS, ...(changes.settings.newValue || {}) };
-            Bookie.setAppearance(settings.appearance);
+            Pinyard.setAppearance(settings.appearance);
             changed = true;
         }
         if (changes.selectedTheme && themes[changes.selectedTheme.newValue]) {
@@ -815,12 +815,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ---------- Start ----------
-    Bookie.loadInstallId().then((id) => {
+    Pinyard.loadInstallId().then((id) => {
         installId = id;
         chrome.storage.sync.get(['selectedTheme', 'settings', 'favorites'], (result) => {
             const stored = result || {};
             settings = { ...DEFAULT_SETTINGS, ...(stored.settings || {}) };
-            Bookie.setAppearance(settings.appearance);
+            Pinyard.setAppearance(settings.appearance);
             applyTheme(themes[stored.selectedTheme] ? stored.selectedTheme : 'tokyo-night');
             favorites = Array.isArray(stored.favorites) ? stored.favorites : [];
             chrome.storage.local.get(['panelExpanded', 'quickAddFolder'], (local) => {

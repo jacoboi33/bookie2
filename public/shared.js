@@ -1,6 +1,6 @@
 // Code shared by the new tab page (app.js) and the side panel (sidepanel.js).
-// Plain script: it defines one global, Bookie.
-const Bookie = (() => {
+// Plain script: it defines one global, Pinyard.
+const Pinyard = (() => {
     const MAX_FAVORITES = 12;
     // chrome.storage.sync allows 8 KB per item, so cap what one pin can take.
     const MAX_PIN_URL = 500;
@@ -38,12 +38,12 @@ const Bookie = (() => {
     };
 
     // ---------- Site icons: plates, letter tiles and folder previews ----------
-    // Every icon sits on a rounded plate. Bookie looks at each icon once (a 16×16 copy drawn
+    // Every icon sits on a rounded plate. Pinyard looks at each icon once (a 16×16 copy drawn
     // on a canvas, all on this computer) to decide two things:
     //  - Chrome has no icon for the site and sent its default globe: show a colored letter tile.
     //  - The icon is mostly dark (or mostly white) on a transparent background: flip the plate
     //    so it stays visible on dark (or light) themes.
-    const PROBE_URL = 'https://bookie-icon-probe.invalid/'; // never visited, so Chrome returns its default icon
+    const PROBE_URL = 'https://pinyard-icon-probe.invalid/'; // never visited, so Chrome returns its default icon
     const TILE_COLORS = ['#c9323a', '#b5267f', '#8346b8', '#5550cc', '#2160d6', '#0f7699', '#0c7f73', '#2b7f45', '#b3500b', '#7f6247'];
     const iconInfo = new Map(); // favicon URL -> { missing, tone }
     const references = new Map(); // size -> Promise of the default icon's signature
@@ -271,7 +271,7 @@ const Bookie = (() => {
     };
 
     // The header button flips between light and dark. Flipping back to what the computer
-    // uses returns to 'system', so Bookie keeps following the computer from then on.
+    // uses returns to 'system', so Pinyard keeps following the computer from then on.
     const toggledAppearance = () => {
         const next = currentMode() === 'dark' ? 'light' : 'dark';
         return next === systemMode() ? 'system' : next;

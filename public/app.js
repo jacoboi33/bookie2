@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     const dims = () => LAYOUTS[settings.layout] || LAYOUTS.cards;
 
-    const { MAX_FAVORITES, MAX_PIN_URL, MAX_PIN_TITLE, DEFAULT_SETTINGS, STAR_SVG, FOLDER_SVG, createSiteIcon, createFolderPreview, applyTheme, isFolderPin } = Bookie;
+    const { MAX_FAVORITES, MAX_PIN_URL, MAX_PIN_TITLE, DEFAULT_SETTINGS, STAR_SVG, FOLDER_SVG, createSiteIcon, createFolderPreview, applyTheme, isFolderPin } = Pinyard;
     let settings = { ...DEFAULT_SETTINGS };
     // Bookmarks: { url, title }, stored by URL because bookmark IDs differ per computer.
     // Folders: { kind: 'folder', id, origin, path, title }, see resolveFolderPin.
@@ -125,7 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    const findNode = Bookie.findNode;
+    const findNode = Pinyard.findNode;
 
     const getCurrentItems = () => {
         if (currentView === 'folders') {
@@ -529,9 +529,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ---------- Favorites ----------
     // Pin helpers bound to this page's bookmark tree and install ID (see shared.js).
-    const folderPath = (id) => Bookie.folderPath(bookmarkCache, id);
-    const resolveFolderPin = (fav) => Bookie.resolveFolderPin(fav, bookmarkCache, installId);
-    const pinIndex = (item) => Bookie.pinIndex(favorites, item, bookmarkCache, installId);
+    const folderPath = (id) => Pinyard.folderPath(bookmarkCache, id);
+    const resolveFolderPin = (fav) => Pinyard.resolveFolderPin(fav, bookmarkCache, installId);
+    const pinIndex = (item) => Pinyard.pinIndex(favorites, item, bookmarkCache, installId);
     const isFavorite = (item) => pinIndex(item) >= 0;
 
     const saveFavorites = (previous, failMessage) => {
@@ -554,7 +554,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 showToast(`You can pin up to ${MAX_FAVORITES} favorites. Unpin one first.`);
                 return;
             }
-            const { entry, error } = Bookie.makePin(item, bookmarkCache, installId);
+            const { entry, error } = Pinyard.makePin(item, bookmarkCache, installId);
             if (error) {
                 showToast(error);
                 return;
@@ -676,7 +676,7 @@ document.addEventListener('DOMContentLoaded', () => {
         renderFavorites();
     });
 
-    const visibleFavorites = () => Bookie.visibleFavorites(favorites, bookmarkCache, installId);
+    const visibleFavorites = () => Pinyard.visibleFavorites(favorites, bookmarkCache, installId);
 
     // On the computer that pinned a folder: follow renames and moves, and drop the pin if the
     // folder was deleted. Other computers never write, so two computers can't fight over a pin.
@@ -750,8 +750,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // ---------- Password manager ----------
-    const isAllowedVaultUrl = Bookie.isAllowedVaultUrl;
-    const getPasswordManager = () => Bookie.getPasswordManager(settings);
+    const isAllowedVaultUrl = Pinyard.isAllowedVaultUrl;
+    const getPasswordManager = () => Pinyard.getPasswordManager(settings);
 
     const openPasswordManager = () => {
         const pm = getPasswordManager();
@@ -783,13 +783,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // ---------- Light / dark mode ----------
     const setAppearance = (value) => {
         settings = { ...settings, appearance: value };
-        Bookie.setAppearance(value);
+        Pinyard.setAppearance(value);
         saveSettings();
         renderSettingsControls();
     };
-    modeButton.addEventListener('click', () => setAppearance(Bookie.toggledAppearance()));
+    modeButton.addEventListener('click', () => setAppearance(Pinyard.toggledAppearance()));
     appearanceSelect.addEventListener('change', () => setAppearance(appearanceSelect.value));
-    Bookie.onModeChange(() => Bookie.renderModeButton(modeButton));
+    Pinyard.onModeChange(() => Pinyard.renderModeButton(modeButton));
 
     const renderSettingsControls = () => {
         appearanceSelect.value = settings.appearance;
@@ -911,7 +911,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 updateLayoutChips();
                 if (layoutChanged) updateVirtualizer();
                 applySort();
-                Bookie.setAppearance(settings.appearance);
+                Pinyard.setAppearance(settings.appearance);
                 renderSettingsControls();
                 renderPasswordButton();
                 renderFavorites();
@@ -1220,7 +1220,7 @@ document.addEventListener('DOMContentLoaded', () => {
     commandPaletteBackdrop.addEventListener('click', toggleCommandPalette);
 
     // ---------- Start ----------
-    Bookie.loadInstallId().then((id) => {
+    Pinyard.loadInstallId().then((id) => {
         installId = id;
         chrome.storage.sync.get(['selectedTheme', 'settings', 'favorites'], startApp);
     });
@@ -1230,7 +1230,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const themeKey = themes[stored.selectedTheme] ? stored.selectedTheme : 'tokyo-night';
         themeSelector.value = themeKey;
         settings = { ...DEFAULT_SETTINGS, ...(stored.settings || {}) };
-        Bookie.setAppearance(settings.appearance);
+        Pinyard.setAppearance(settings.appearance);
         applyTheme(themeKey);
         favorites = Array.isArray(stored.favorites) ? stored.favorites : [];
 
