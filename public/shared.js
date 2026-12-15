@@ -38,7 +38,7 @@ const Bookie = (() => {
     };
 
     // ---------- Site icons: plates, letter tiles and folder previews ----------
-    // Every icon sits on a rounded plate. Bookie looks at each icon once (a 16×16 copy drawn
+    // Every icon sits on a rounded plate. Pinyard looks at each icon once (a 16×16 copy drawn
     // on a canvas, all on this computer) to decide two things:
     //  - Chrome has no icon for the site and sent its default globe: show a colored letter tile.
     //  - The icon is mostly dark (or mostly white) on a transparent background: flip the plate
@@ -271,7 +271,7 @@ const Bookie = (() => {
     };
 
     // The header button flips between light and dark. Flipping back to what the computer
-    // uses returns to 'system', so Bookie keeps following the computer from then on.
+    // uses returns to 'system', so Pinyard keeps following the computer from then on.
     const toggledAppearance = () => {
         const next = currentMode() === 'dark' ? 'light' : 'dark';
         return next === systemMode() ? 'system' : next;
@@ -399,8 +399,41 @@ const Bookie = (() => {
         .map((fav, index) => ({ fav, index, folder: isFolderPin(fav) ? resolveFolderPin(fav, cache, installId) : null }))
         .filter(e => !isFolderPin(e.fav) || e.folder || !cache);
 
+    // One entry per address: the same page saved twice (in two folders, or in both Chrome's
+    // Google-account and this-device bookmarks) shows once. The first copy in tree order wins.
+    const uniqueByUrl = (nodes) => {
+        const seen = new Set();
+        return nodes.filter(node => {
+            if (!node.url) return true;
+            if (seen.has(node.url)) return false;
+            seen.add(node.url);
+            return true;
+        });
+    };
+
+    // Chrome can keep two sets of top-level folders: one in the Google account ("syncing") and
+    // one only on this device. When both have the same kind of folder, name the device copy so
+    // the two "Bookmarks bar" folders can be told apart.
+    const folderLabel = (node, tree) => {
+        const title = node.title || 'Untitled folder';
+        if (node.url || !node.folderType || node.syncing !== false) return title;
+        const roots = (tree && tree[0] && tree[0].children) || [];
+        const twin = roots.some(r => r.id !== node.id && r.folderType === node.folderType && r.syncing === true);
+        return twin ? `${title} (this device)` : title;
+    };
+
+    // Top-level folders worth showing: skip an empty one when a same-kind folder has bookmarks
+    // (the unused half of the account/device pair), and an empty Mobile bookmarks.
+    const shownRoots = (tree) => {
+        const roots = ((tree && tree[0] && tree[0].children) || []).filter(n => !n.url);
+        const used = new Set(roots.filter(n => (n.children || []).length).map(n => n.folderType || n.id));
+        return roots.filter(n => (n.children || []).length
+            || (!used.has(n.folderType || n.id) && n.folderType !== 'mobile' && n.id !== '3'));
+    };
+
     return {
         MAX_FAVORITES, MAX_PIN_URL, MAX_PIN_TITLE, PASSWORD_MANAGERS, DEFAULT_SETTINGS,
+        uniqueByUrl, folderLabel, shownRoots,
         STAR_SVG, FOLDER_SVG, FALLBACK_ICON,
         faviconUrl, createFavicon, createSiteIcon, createFolderPreview, previewLinks, letterOf, tileColor, TILE_COLORS, hostOf,
         applyTheme, setAppearance, currentMode, toggledAppearance, renderModeButton, onModeChange, isAllowedVaultUrl, getPasswordManager, loadInstallId,

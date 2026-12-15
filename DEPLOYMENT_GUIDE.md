@@ -1,6 +1,6 @@
-# Chrome Web Store Deployment Guide for Bookie v2
+# Chrome Web Store Deployment Guide for Pinyard
 
-This guide will walk you through publishing Bookie v2 to the Chrome Web Store.
+This guide will walk you through publishing Pinyard to the Chrome Web Store.
 
 ## Prerequisites
 
@@ -77,7 +77,7 @@ You'll need to create the following images:
 
 ### Product Details
 
-**Name**: Bookie v2
+**Name**: Pinyard
 
 **Summary** (132 characters max):
 ```
@@ -88,7 +88,7 @@ Beautiful bookmark manager with Omarchy themes, live previews, and powerful sear
 ```
 🎨 A Beautiful New Tab Experience
 
-Transform your Chrome new tab into a stunning, customizable bookmark manager. Bookie v2 combines elegant design with powerful functionality, featuring 12 gorgeous Omarchy-inspired themes.
+Transform your Chrome new tab into a stunning, customizable bookmark manager. Pinyard combines elegant design with powerful functionality, featuring 12 gorgeous Omarchy-inspired themes.
 
 ✨ KEY FEATURES
 
@@ -207,7 +207,7 @@ You'll receive an email when:
 ✅ **Solution**: Use high-quality screenshots showing actual functionality
 
 ### 4. **Excessive Permissions**
-✅ **Solution**: Bookie only requests necessary permissions (bookmarks, storage)
+✅ **Solution**: Pinyard only requests necessary permissions (bookmarks, storage)
 
 ### 5. **Broken Functionality**
 ✅ **Solution**: Test thoroughly before submitting

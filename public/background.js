@@ -15,7 +15,7 @@ chrome.bookmarks.onChanged.addListener(cacheBookmarks);
 chrome.bookmarks.onMoved.addListener(cacheBookmarks);
 chrome.bookmarks.onChildrenReordered.addListener(cacheBookmarks);
 
-// The toolbar button (and its keyboard shortcut) opens the Bookie side panel.
+// The toolbar button (and its keyboard shortcut) opens the Pinyard side panel.
 if (chrome.sidePanel) {
     chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
 }

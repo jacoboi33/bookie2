@@ -1,4 +1,4 @@
-// Bookie side panel: favorites strip, search and a collapsible folder tree.
+// Pinyard side panel: favorites strip, search and a collapsible folder tree.
 document.addEventListener('DOMContentLoaded', () => {
     const searchInput = document.getElementById('sp-search');
     const list = document.getElementById('sp-list');
@@ -84,7 +84,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const walk = (nodes, depth) => {
             for (const node of nodes) {
                 out.push({ node, depth, result: false });
-                if (!node.url && expanded.has(node.id)) walk(node.children || [], depth + 1);
+                if (!node.url && expanded.has(node.id)) walk(Bookie.uniqueByUrl(node.children || []), depth + 1);
             }
         };
         walk(topFolders(), 0);
@@ -105,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
         walk(tree);
-        const matches = [...folders, ...links];
+        const matches = [...folders, ...Bookie.uniqueByUrl(links)];
         return {
             rows: matches.slice(0, MAX_RESULTS).map(node => ({ node, depth: 0, result: true })),
             total: matches.length,
@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded', () => {
         text.className = 'sp-text';
         const title = document.createElement('span');
         title.className = 'sp-title';
-        title.textContent = node.title || (node.url ? hostOf(node.url) : 'Untitled folder');
+        title.textContent = node.url ? (node.title || hostOf(node.url)) : Bookie.folderLabel(node, tree);
         text.appendChild(title);
 
         if (node.url) {
@@ -268,7 +268,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const pm = Bookie.getPasswordManager(settings);
         passwordButton.hidden = !pm;
         if (pm) {
-            const label = pm.url ? `Open ${pm.name}` : 'Set your vault address in Bookie settings';
+            const label = pm.url ? `Open ${pm.name}` : 'Set your vault address in Pinyard settings';
             passwordButton.title = label;
             passwordButton.setAttribute('aria-label', label);
         }
@@ -357,7 +357,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // ---------- Save this page (Quick add) ----------
-    // Seeing the address of the tab you're on needs Chrome's optional "tabs" permission. Bookie
+    // Seeing the address of the tab you're on needs Chrome's optional "tabs" permission. Pinyard
     // asks for it the first time you use the bar, reads only the active tab of this window, and
     // never stores or sends it anywhere.
     const SAVEABLE = /^(https?|file|ftp):/i;
@@ -376,12 +376,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 walk(node.children, depth + 1);
             }
         };
-        // Every top-level folder, except an empty copy of one that also exists with bookmarks in it
-        // (Chrome keeps both local and Google-account roots) and an empty Mobile bookmarks.
-        const roots = ((tree && tree[0] && tree[0].children) || []).filter(n => !n.url);
-        const used = new Set(roots.filter(n => (n.children || []).length).map(n => n.folderType || n.id));
-        walk(roots.filter(n => (n.children || []).length
-            || (!used.has(n.folderType || n.id) && n.folderType !== 'mobile' && n.id !== '3')), 0);
+        walk(Bookie.shownRoots(tree), 0);
         return out;
     };
 
@@ -395,7 +390,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const folderName = (id) => {
         const node = Bookie.findNode(tree, id);
-        return (node && node.title) || 'Bookmarks';
+        return node ? Bookie.folderLabel(node, tree) : 'Bookmarks';
     };
 
     const rememberFolder = (id) => {
@@ -445,7 +440,7 @@ document.addEventListener('DOMContentLoaded', () => {
         chrome.permissions.request({ permissions: ['tabs'] })
             .then((granted) => {
                 if (!granted) {
-                    showToast('Bookie needs that permission to see the page you\'re on');
+                    showToast('Pinyard needs that permission to see the page you\'re on');
                     return;
                 }
                 canSeeTabs = true;
@@ -458,7 +453,7 @@ document.addEventListener('DOMContentLoaded', () => {
         settings = { ...settings, quickAdd: false };
         chrome.storage.sync.set({ settings });
         renderPage();
-        showToast('Hidden. Turn it back on in Bookie settings.');
+        showToast('Hidden. Turn it back on in Pinyard settings.');
     };
 
     const pageText = (titleText, sub) => {
@@ -512,7 +507,7 @@ document.addEventListener('DOMContentLoaded', () => {
             plus.className = 'site-icon sp-plus';
             plus.innerHTML = PLUS_SVG;
             invite.appendChild(plus);
-            invite.appendChild(pageText('Save the page you\'re on', 'Chrome will ask once to let Bookie see your tabs'));
+            invite.appendChild(pageText('Save the page you\'re on', 'Chrome will ask once to let Pinyard see your tabs'));
             invite.addEventListener('click', askForTabs);
             pageBar.appendChild(invite);
             pageBar.appendChild(iconButton('sp-page-btn sp-page-x', CLOSE_SVG, 'Hide this bar', hideBar));
@@ -554,7 +549,7 @@ document.addEventListener('DOMContentLoaded', () => {
             allFolders().forEach(({ node, depth }) => {
                 const option = document.createElement('option');
                 option.value = node.id;
-                option.textContent = `${'\u2002\u2002'.repeat(depth)}${node.title || 'Untitled folder'}`;
+                option.textContent = `${'\u2002\u2002'.repeat(depth)}${Bookie.folderLabel(node, tree)}`;
                 select.appendChild(option);
             });
             select.value = saved.parentId;
@@ -750,7 +745,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const pm = Bookie.getPasswordManager(settings);
         if (!pm) return;
         if (!pm.url) {
-            showToast('Add your vault address in Bookie settings first');
+            showToast('Add your vault address in Pinyard settings first');
             return;
         }
         openUrl(pm.url);

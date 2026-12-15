@@ -129,14 +129,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const getCurrentItems = () => {
         if (currentView === 'folders') {
-            return getFolders(bookmarkCache);
+            return getFolders(Bookie.shownRoots(bookmarkCache));
         }
 
         if (selectedFolder) {
-            return getBookmarkLinks(selectedFolder.children || []);
+            return Bookie.uniqueByUrl(getBookmarkLinks(selectedFolder.children || []));
         }
 
-        return getBookmarkLinks(bookmarkCache);
+        return Bookie.uniqueByUrl(getBookmarkLinks(bookmarkCache));
     };
 
     const getBookmarkLinks = (nodes) => {
@@ -206,7 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
         sep.textContent = '/';
         const here = document.createElement('span');
         here.className = 'crumb-here';
-        here.textContent = selectedFolder.title || 'Untitled folder';
+        here.textContent = Bookie.folderLabel(selectedFolder, bookmarkCache);
         const meta = document.createElement('span');
         meta.className = 'crumb-meta';
         const n = currentBookmarks.length;
@@ -353,7 +353,7 @@ document.addEventListener('DOMContentLoaded', () => {
         currentView = 'bookmarks';
         searchInput.value = '';
         updateViewChips();
-        currentBookmarks = getBookmarkLinks(folder.children || []);
+        currentBookmarks = Bookie.uniqueByUrl(getBookmarkLinks(folder.children || []));
         sortBookmarks(currentSort);
         renderStatus();
     };
@@ -382,7 +382,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const title = document.createElement('div');
         title.className = 'title';
-        title.textContent = bookmark.title;
+        title.textContent = bookmark.url ? bookmark.title : Bookie.folderLabel(bookmark, bookmarkCache);
 
         if (bookmark.url) {
             card.classList.add('bookmark-card');
@@ -426,8 +426,8 @@ document.addEventListener('DOMContentLoaded', () => {
             ? selectedFolder.children || []
             : bookmarkCache;
         const results = currentView === 'folders'
-            ? searchFolders(bookmarkCache, cleanQuery.toLowerCase())
-            : searchBookmarkLinks(searchRoot, cleanQuery.toLowerCase());
+            ? searchFolders(Bookie.shownRoots(bookmarkCache), cleanQuery.toLowerCase())
+            : Bookie.uniqueByUrl(searchBookmarkLinks(searchRoot, cleanQuery.toLowerCase()));
         currentBookmarks = results;
         breadcrumb.textContent = results.length
             ? `${results.length} result${results.length === 1 ? '' : 's'} for "${cleanQuery}"`
@@ -1032,7 +1032,7 @@ document.addEventListener('DOMContentLoaded', () => {
         Object.entries(themes).forEach(([key, theme]) => {
             commands.push({ type: 'command', title: `Theme: ${theme.name}`, keywords: 'switch theme', action: () => setTheme(key) });
         });
-        const allBookmarks = getBookmarkLinks(bookmarkCache);
+        const allBookmarks = Bookie.uniqueByUrl(getBookmarkLinks(bookmarkCache));
         allBookmarks.forEach(item => {
             commands.push({
                 type: 'bookmark',

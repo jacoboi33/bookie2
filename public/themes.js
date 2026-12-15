@@ -1,4 +1,4 @@
-// Omarchy-inspired themes for Bookie. Each theme has a light version, based on
+// Omarchy-inspired themes for Pinyard. Each theme has a light version, based on
 // the theme's own light variant where one exists (Tokyo Night Day, Rose Pine Dawn,
 // Catppuccin Latte, Gruvbox Light, Solarized Light, Kanagawa Lotus, Everforest Light...).
 const themes = {

@@ -1079,7 +1079,7 @@ kbd {
     }
 }
 
-/* Pinned folders: the pill opens the folder inside Bookie */
+/* Pinned folders: the pill opens the folder inside Pinyard */
 button.pin-link {
     background: transparent;
     border: 0;

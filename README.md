@@ -1,4 +1,4 @@
-# Bookie v2
+# Pinyard
 
 A beautiful, modern bookmark manager for Chrome that replaces your new tab page with an elegant, customizable bookmark grid.
 
@@ -93,7 +93,7 @@ Choose from stunning color schemes including:
 
 ## Privacy
 
-Bookie v2 respects your privacy:
+Pinyard respects your privacy:
 - **No data collection**: Your bookmarks never leave your browser
 - **No analytics**: We don't track you
 - **No external servers**: Everything runs locally
@@ -106,7 +106,7 @@ MIT License - feel free to use, modify, and distribute!
 ## Credits
 
 - Theme inspiration from the [Omarchy](https://omarchy.deepakness.com/themes) ecosystem
-- Built with ❤️ by the Bookie community
+- Built with ❤️ by the Pinyard community
 
 ## Support
 
